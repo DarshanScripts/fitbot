@@ -1,0 +1,182 @@
+# FITBOT - Fitness Instructor Robot
+
+A social, vision-enabled coaching robot that provides real-time, individualized guidance to help people exercise safely and effectively.
+
+## Overview
+
+FITBOT is built on the Pepper robot platform using Node-RED for flow orchestration and MediaPipe for pose estimation. It:
+
+- **Greets users** and asks about their fitness goals
+- **Shows demo instructions** on Pepper's tablet
+- **Coaches during exercises** - counts reps and checks form
+- **Provides motivation** via voice and gestures
+- **Logs progress** for session summaries
+
+## Architecture
+
+```
+┌─────────────────┐      ┌──────────────────┐      ┌─────────────────┐
+│   Pepper Robot  │◄────►│   Node-RED       │◄────►│  Laptop/Server  │
+│  - Camera       │      │  (Port 1880)     │      │  - Pose tracking│
+│  - Tablet       │      │                  │      │  - Rep counting │
+│  - Speakers     │      │                  │      │  - Form checking│
+│  - Gestures     │      │                  │◄────►│                 │
+└─────────────────┘      └──────────────────┘      └─────────────────┘
+                                │                         │
+                                └─────────┬───────────────┘
+                                          │
+                                    ┌─────▼─────┐
+                                    │   MQTT    │
+                                    │  Broker   │
+                                    │(Port 1883)│
+                                    └───────────┘
+```
+
+## Prerequisites
+
+- Docker & Docker Compose
+- Python 3.8+ (for pose estimation)
+- Webcam (for pose tracking)
+- Pepper robot (or simulation mode)
+
+## Installation
+
+### 1. Clone and Setup
+
+```bash
+cd /home/darshan/Desktop/hmi-lab-scenario
+```
+
+### 2. Install Pose Estimation Dependencies
+
+```bash
+cd fitbot
+pip install -r requirements.txt
+```
+
+### 3. Start Docker Containers
+
+```bash
+cd node-red-standalone
+docker compose -f docker-compose_pepper.yml up
+```
+
+### 4. Import FITBOT Flow to Node-RED
+
+1. Open Node-RED at http://localhost:1880
+2. Click the hamburger menu (☰) → Import
+3. Select "Clipboard" tab
+4. Copy contents of `fitbot/fitbot_flow.json`
+5. Click Import → Deploy
+
+## Usage
+
+### Running FITBOT
+
+1. **Start the Node-RED flow:**
+   - Open http://localhost:1880
+   - Click the red Deploy button
+   - Click the button on the Start node to begin
+
+2. **Start Pose Estimation (Optional - for rep counting):**
+   ```bash
+   cd fitbot
+   python pose_estimation.py --exercise squat
+   ```
+
+### Keyboard Controls (Pose Estimation)
+
+| Key | Action |
+|-----|--------|
+| `s` | Start squat tracking |
+| `r` | Start row tracking |
+| `p` | Pause/Stop tracking |
+| `c` | Reset rep count |
+| `q` | Quit |
+
+### MQTT Topics
+
+The pose estimation communicates via MQTT:
+
+| Topic | Description |
+|-------|-------------|
+| `fitbot/rep_count` | Current rep count |
+| `fitbot/form_feedback` | Form correction feedback |
+| `fitbot/exercise_status` | Exercise start/stop status |
+| `fitbot/command` | Commands from Node-RED |
+
+## Supported Exercises
+
+### 1. Body Weight Squats
+- **Form checks:**
+  - Knee tracking over toes
+  - Squat depth (hips below knees)
+  - Back angle (not leaning too far forward)
+
+### 2. Dumbbell Rows
+- **Form checks:**
+  - Elbow position (close to body)
+  - Back flatness
+  - Full range of motion
+
+## Project Structure
+
+```
+hmi-lab-scenario/
+├── fitbot/
+│   ├── pose_estimation.py    # MediaPipe pose tracking
+│   ├── fitbot_flow.json      # Node-RED flow (import this)
+│   ├── requirements.txt      # Python dependencies
+│   └── README.md             # This file
+├── node-red-standalone/
+│   ├── docker-compose_pepper.yml
+│   ├── node-red/
+│   │   └── data/
+│   │       └── start         # Your current flow
+│   └── pepper-middleware/
+└── FITBOT - Lab Scenario Group Proposal.pdf
+```
+
+## Troubleshooting
+
+### Pose estimation not detecting poses
+- Ensure good lighting
+- Stand at least 1.5m from the camera
+- Wear contrasting clothes to background
+
+### MQTT connection failed
+- Check that mosquitto container is running:
+  ```bash
+  docker ps | grep mosquitto
+  ```
+- Default broker is at `localhost:1883`
+
+### Node-RED flow not working
+- Check Pepper connection status at http://localhost:5000
+- Verify all nodes are properly connected
+- Check the debug panel for errors
+
+## Team Members
+
+- Darshan Dinesh Shah
+- Lokeshwar Nareshkumar Jakhar
+- Zufrakhatun Mohmedzuber Master
+
+## Research Study Design
+
+### Conditions
+1. **Video-only baseline:** Watch demo, then exercise without feedback
+2. **FITBOT coaching:** Demo + real-time rep counting, posture cues, and motivational gestures
+
+### Metrics
+- Number of correct reps
+- Rep count accuracy
+- Form corrections given
+- Subjective ratings (safety, clarity, trust, motivation)
+
+## Safety Features
+
+- Light loads only
+- Emergency stop phrase support
+- "Quiet coach" mode (tablet text instead of speech)
+- Immediate stop on discomfort
