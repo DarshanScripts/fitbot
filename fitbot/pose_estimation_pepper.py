@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-FITBOT Pose Estimation Module - Pepper Robot Camera Version
+FITBOT Pose Estimation Module - Direct Pepper Robot Camera Version
 Tracks body poses, counts reps, and checks form for squats and rows.
-Uses Pepper's camera via the pepper-middleware REST API.
+Connects directly to Pepper's camera using NAOqi SDK.
 Communicates with Node-RED via MQTT.
 
 This script should be run on a machine that can access:
-1. Pepper middleware REST server (for camera images)
+1. Pepper robot (direct NAOqi connection)
 2. MQTT broker (for communication with Node-RED)
 """
 
@@ -17,14 +17,15 @@ import paho.mqtt.client as mqtt
 import json
 import time
 import argparse
-import requests
-from io import BytesIO
+import qi
+import sys
 from enum import Enum
 from dataclasses import dataclass
 from typing import Optional, Tuple, List
 
 # Configuration - Update these based on your setup
-PEPPER_MIDDLEWARE_URL = "http://172.30.36.139:5000"  # Pepper middleware REST server
+PEPPER_IP = "192.168.1.100"  # Pepper robot IP address
+PEPPER_PORT = 9559  # NAOqi port
 MQTT_BROKER = "172.30.36.139"  # MQTT broker address
 MQTT_PORT = 1884  # Pepper middleware uses 1884
 
@@ -55,63 +56,98 @@ class RepData:
 
 
 class PepperCameraCapture:
-    """Captures images from Pepper's camera via the middleware REST API"""
+    """Captures images directly from Pepper's camera using NAOqi SDK"""
     
-    def __init__(self, middleware_url: str = PEPPER_MIDDLEWARE_URL):
-        self.middleware_url = middleware_url
-        self.session = requests.Session()
-        self.last_frame = None
+    def __init__(self, pepper_ip: str = PEPPER_IP, pepper_port: int = PEPPER_PORT):
+        self.pepper_ip = pepper_ip
+        self.pepper_port = pepper_port
+        self.session = None
+        self.video_service = None
+        self.camera_handle = None
         self.is_connected = False
         
-        # Test connection
+        # Camera settings
+        self.camera_id = 0  # 0 = Top camera, 1 = Bottom camera
+        self.resolution = 2  # 0=160x120, 1=320x240, 2=640x480, 3=1280x960
+        self.color_space = 11  # BGR color space
+        
+        # Connect to Pepper
+        self._connect()
+    
+    def _connect(self):
+        """Connect to Pepper robot"""
         try:
-            response = self.session.get(f"{middleware_url}/debug", timeout=5)
-            if response.status_code == 200:
-                self.is_connected = True
-                print(f"Connected to Pepper middleware at {middleware_url}")
-            else:
-                print(f"Warning: Pepper middleware returned status {response.status_code}")
-        except requests.exceptions.RequestException as e:
-            print(f"Warning: Could not connect to Pepper middleware: {e}")
-            print("Camera capture will not work. Check if middleware is running.")
+            # Create session
+            self.session = qi.Session()
+            self.session.connect(f"tcp://{self.pepper_ip}:{self.pepper_port}")
+            
+            # Get video service
+            self.video_service = self.session.service("ALVideoDevice")
+            
+            # Subscribe to camera
+            self.camera_handle = self.video_service.subscribeCamera(
+                "fitbot_camera",  # Subscriber name
+                self.camera_id,    # Camera index
+                self.resolution,   # Resolution
+                self.color_space,  # Color space
+                30                 # FPS
+            )
+            
+            self.is_connected = True
+            print(f"Connected to Pepper at {self.pepper_ip}:{self.pepper_port}")
+            print(f"Camera handle: {self.camera_handle}")
+            
+        except Exception as e:
+            print(f"Failed to connect to Pepper: {e}")
+            print("Make sure Pepper's IP address is correct and NAOqi is running")
+            self.is_connected = False
     
     def get_frame(self) -> Optional[np.ndarray]:
         """Get a single frame from Pepper's camera"""
-        if not self.is_connected:
+        if not self.is_connected or self.video_service is None:
             return None
             
         try:
-            # Request image from Pepper's camera
-            # The middleware should have an endpoint for this
-            response = self.session.get(
-                f"{self.middleware_url}/camera/image",
-                timeout=2
-            )
+            # Get image from camera
+            image_data = self.video_service.getImageRemote(self.camera_handle)
             
-            if response.status_code == 200:
-                # Convert response content to numpy array
-                img_array = np.frombuffer(response.content, dtype=np.uint8)
-                frame = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
-                self.last_frame = frame
-                return frame
-            else:
-                print(f"Camera request failed: {response.status_code}")
-                return self.last_frame
-                
-        except requests.exceptions.RequestException as e:
-            print(f"Error getting camera frame: {e}")
-            return self.last_frame
+            if image_data is None:
+                print("Failed to capture image")
+                return None
+            
+            # Extract image properties
+            width = image_data[0]
+            height = image_data[1]
+            array = image_data[6]
+            
+            # Convert to numpy array and reshape
+            img = np.frombuffer(array, dtype=np.uint8).reshape((height, width, 3))
+            
+            # Convert BGR to RGB for MediaPipe
+            img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+            
+            return img_rgb
+            
+        except Exception as e:
+            print(f"Error capturing image: {e}")
+            return None
     
-    def get_stream_url(self) -> str:
-        """Get the URL for the camera stream"""
-        return f"{self.middleware_url}/stream/10"
+    def cleanup(self):
+        """Clean up camera resources"""
+        if self.camera_handle is not None and self.video_service is not None:
+            try:
+                self.video_service.unsubscribe(self.camera_handle)
+                print("Camera unsubscribed")
+            except Exception as e:
+                print(f"Error unsubscribing camera: {e}")
 
 
 class PoseEstimatorPepper:
-    """Pose estimation using Pepper's camera"""
+    """Pose estimation using Pepper's camera via direct NAOqi connection"""
     
     def __init__(self, 
-                 middleware_url: str = PEPPER_MIDDLEWARE_URL,
+                 pepper_ip: str = PEPPER_IP, 
+                 pepper_port: int = PEPPER_PORT,
                  mqtt_broker: str = MQTT_BROKER, 
                  mqtt_port: int = MQTT_PORT):
         
@@ -125,7 +161,7 @@ class PoseEstimatorPepper:
         )
         
         # Camera setup
-        self.camera = PepperCameraCapture(middleware_url)
+        self.camera = PepperCameraCapture(pepper_ip, pepper_port)
         
         # Exercise tracking
         self.exercise_type = ExerciseType.NONE
@@ -299,12 +335,15 @@ class PoseEstimatorPepper:
         if frame is None:
             return None
             
-        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        results = self.pose.process(rgb_frame)
+        # Convert RGB to BGR for OpenCV display (MediaPipe works with RGB)
+        display_frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
+        
+        results = self.pose.process(frame)
         
         if results.pose_landmarks:
+            # Draw pose landmarks on display frame
             self.mp_draw.draw_landmarks(
-                frame, 
+                display_frame, 
                 results.pose_landmarks, 
                 self.mp_pose.POSE_CONNECTIONS,
                 self.mp_draw.DrawingSpec(color=(0, 255, 0), thickness=2, circle_radius=2),
@@ -332,9 +371,9 @@ class PoseEstimatorPepper:
                 if feedback:
                     self._publish_feedback(feedback)
             
-            self._draw_info(frame)
+            self._draw_info(display_frame)
         
-        return frame
+        return display_frame
     
     def _draw_info(self, frame: np.ndarray):
         """Draw exercise info on frame"""
@@ -402,33 +441,35 @@ class PoseEstimatorPepper:
         self.pose.close()
         self.mqtt_client.loop_stop()
         self.mqtt_client.disconnect()
+        self.camera.cleanup()
 
 
 def main():
-    parser = argparse.ArgumentParser(description="FITBOT Pose Estimation - Pepper Camera")
-    parser.add_argument("--middleware-url", type=str, default=PEPPER_MIDDLEWARE_URL,
-                        help="Pepper middleware REST server URL")
+    parser = argparse.ArgumentParser(description="FITBOT Pose Estimation - Direct Pepper Camera")
+    parser.add_argument("--pepper-ip", type=str, default=PEPPER_IP,
+                        help="Pepper robot IP address")
+    parser.add_argument("--pepper-port", type=int, default=PEPPER_PORT,
+                        help="Pepper NAOqi port")
     parser.add_argument("--mqtt-broker", type=str, default=MQTT_BROKER, 
                         help="MQTT broker address")
     parser.add_argument("--mqtt-port", type=int, default=MQTT_PORT, 
                         help="MQTT broker port")
     parser.add_argument("--exercise", type=str, default="squat", 
                         choices=["squat", "row"], help="Exercise to track")
-    parser.add_argument("--use-stream", action="store_true",
-                        help="Use video stream instead of single images")
     parser.add_argument("--show-window", action="store_true",
                         help="Show OpenCV window with pose overlay")
     args = parser.parse_args()
     
     # Initialize pose estimator
     estimator = PoseEstimatorPepper(
-        args.middleware_url,
+        args.pepper_ip,
+        args.pepper_port,
         args.mqtt_broker, 
         args.mqtt_port
     )
     
-    print("\n=== FITBOT Pose Estimation (Pepper Camera) ===")
-    print(f"Middleware URL: {args.middleware_url}")
+    print("\n=== FITBOT Pose Estimation (Direct Pepper Camera) ===")
+    print(f"Pepper IP: {args.pepper_ip}:{args.pepper_port}")
     print(f"MQTT Broker: {args.mqtt_broker}:{args.mqtt_port}")
     print("Controls (if window shown):")
     print("  's' - Start squat tracking")
@@ -436,37 +477,20 @@ def main():
     print("  'p' - Pause/Stop tracking")
     print("  'c' - Reset rep count")
     print("  'q' - Quit")
-    print("=" * 50 + "\n")
+    print("=" * 55 + "\n")
     
     # Start with specified exercise
     estimator.start_exercise(args.exercise)
     
-    # Determine capture method
-    if args.use_stream:
-        # Use OpenCV VideoCapture with stream URL
-        stream_url = estimator.camera.get_stream_url()
-        print(f"Connecting to stream: {stream_url}")
-        cap = cv2.VideoCapture(stream_url)
-        use_stream = True
-    else:
-        cap = None
-        use_stream = False
-    
     try:
         while True:
-            # Get frame
-            if use_stream and cap is not None:
-                ret, frame = cap.read()
-                if not ret:
-                    print("Error reading from stream, retrying...")
-                    time.sleep(0.5)
-                    continue
-            else:
-                frame = estimator.camera.get_frame()
-                if frame is None:
-                    print("Waiting for camera frame...")
-                    time.sleep(0.5)
-                    continue
+            # Get frame from Pepper
+            frame = estimator.camera.get_frame()
+            
+            if frame is None:
+                print("Waiting for camera frame...")
+                time.sleep(0.5)
+                continue
             
             # Process frame
             processed_frame = estimator.process_frame(frame)
@@ -495,8 +519,6 @@ def main():
     
     finally:
         estimator.cleanup()
-        if cap is not None:
-            cap.release()
         cv2.destroyAllWindows()
 
 

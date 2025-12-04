@@ -80,10 +80,10 @@ docker compose -f docker-compose_pepper.yml up
 
 2. **Start Pose Estimation:**
 
-   **Option A: Using Pepper's Camera (Recommended)**
+   **Option A: Using Pepper's Camera (Direct Connection)**
    ```bash
    cd fitbot
-   python pose_estimation_pepper.py --exercise squat --show-window
+   python pose_estimation_pepper.py --pepper-ip 192.168.1.100 --exercise squat --show-window
    ```
 
    **Option B: Using Local Webcam**
@@ -94,10 +94,42 @@ docker compose -f docker-compose_pepper.yml up
 
 ### Pose Estimation Scripts
 
-| Script | Camera Source | Use Case |
-|--------|--------------|----------|
-| `pose_estimation_pepper.py` | Pepper's head camera | Production - robot sees user |
-| `pose_estimation.py` | Local webcam | Testing/development |
+| Script | Camera Source | Connection Method | Use Case |
+|--------|--------------|-------------------|----------|
+| `pose_estimation_pepper.py` | Pepper's head camera | Direct NAOqi SDK | Production - robot sees user directly |
+| `pose_estimation.py` | Local webcam | OpenCV | Testing/development |
+
+### Prerequisites for Pepper Camera
+
+**NAOqi SDK Installation:**
+- Download and install the NAOqi Python SDK from SoftBank Robotics
+- The `qi` library must be available in your Python environment
+- Ensure your computer can connect to Pepper's network
+
+**Network Setup:**
+- Pepper robot must be on the same network as your computer
+- Know Pepper's IP address (default: 192.168.1.100 or similar)
+- Port 9559 must be accessible
+
+### Command Line Options
+
+**pose_estimation_pepper.py:**
+```bash
+--pepper-ip      # Pepper robot IP address (default: 192.168.1.100)
+--pepper-port    # NAOqi port (default: 9559)
+--mqtt-broker    # MQTT broker address
+--mqtt-port      # MQTT port
+--exercise       # Exercise type: squat or row
+--show-window    # Show OpenCV window with pose overlay
+```
+
+**pose_estimation.py:**
+```bash
+--camera         # Camera index (default: 0)
+--mqtt-broker    # MQTT broker address
+--mqtt-port      # MQTT port
+--exercise       # Exercise type: squat or row
+```
 
 ### Command Line Options
 
