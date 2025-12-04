@@ -78,11 +78,46 @@ docker compose -f docker-compose_pepper.yml up
    - Click the red Deploy button
    - Click the button on the Start node to begin
 
-2. **Start Pose Estimation (Optional - for rep counting):**
+2. **Start Pose Estimation:**
+
+   **Option A: Using Pepper's Camera (Recommended)**
+   ```bash
+   cd fitbot
+   python pose_estimation_pepper.py --exercise squat --show-window
+   ```
+
+   **Option B: Using Local Webcam**
    ```bash
    cd fitbot
    python pose_estimation.py --exercise squat
    ```
+
+### Pose Estimation Scripts
+
+| Script | Camera Source | Use Case |
+|--------|--------------|----------|
+| `pose_estimation_pepper.py` | Pepper's head camera | Production - robot sees user |
+| `pose_estimation.py` | Local webcam | Testing/development |
+
+### Command Line Options
+
+**pose_estimation_pepper.py:**
+```bash
+--middleware-url   # Pepper middleware URL (default: http://172.30.36.139:5000)
+--mqtt-broker      # MQTT broker address (default: 172.30.36.139)
+--mqtt-port        # MQTT port (default: 1884)
+--exercise         # Exercise type: squat or row
+--use-stream       # Use video stream instead of single images
+--show-window      # Show OpenCV window with pose overlay
+```
+
+**pose_estimation.py:**
+```bash
+--camera           # Camera index (default: 0)
+--mqtt-broker      # MQTT broker address
+--mqtt-port        # MQTT port
+--exercise         # Exercise type: squat or row
+```
 
 ### Keyboard Controls (Pose Estimation)
 
@@ -124,16 +159,23 @@ The pose estimation communicates via MQTT:
 ```
 hmi-lab-scenario/
 ├── fitbot/
-│   ├── pose_estimation.py    # MediaPipe pose tracking
-│   ├── fitbot_flow.json      # Node-RED flow (import this)
-│   ├── requirements.txt      # Python dependencies
-│   └── README.md             # This file
+│   ├── pose_estimation.py        # MediaPipe pose tracking (webcam)
+│   ├── pose_estimation_pepper.py # MediaPipe pose tracking (Pepper camera)
+│   ├── fitbot_flow.json          # Node-RED flow (import this)
+│   ├── requirements.txt          # Python dependencies
+│   └── README.md                 # This file
 ├── node-red-standalone/
 │   ├── docker-compose_pepper.yml
 │   ├── node-red/
 │   │   └── data/
-│   │       └── start         # Your current flow
+│   │       └── start             # Your current flow
 │   └── pepper-middleware/
+├── pepper-middleware/
+│   └── rest-server/
+│       └── package/
+│           └── endpoints/
+│               └── robot/
+│                   └── camera.py # Camera endpoint for pose estimation
 └── FITBOT - Lab Scenario Group Proposal.pdf
 ```
 
