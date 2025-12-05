@@ -62,6 +62,11 @@ class PoseEstimator:
         self.form_feedback = []
         self.is_active = False
         
+        # Form scoring (0-100%)
+        self.current_rep_score = 100.0
+        self.rep_scores = []  # Store scores for each rep
+        self.session_average_score = 0.0
+        
         # Thresholds for squat detection
         self.squat_down_angle = 90  # Hip angle when in squat position
         self.squat_up_angle = 160   # Hip angle when standing
@@ -105,6 +110,9 @@ class PoseEstimator:
         self.rep_count = 0
         self.phase = ExercisePhase.NEUTRAL
         self.is_active = True
+        self.current_rep_score = 100.0
+        self.rep_scores = []
+        self.session_average_score = 0.0
         self._publish_status("started", exercise)
         print(f"Started tracking: {exercise}")
     
@@ -118,6 +126,9 @@ class PoseEstimator:
     def reset_count(self):
         """Reset rep counter"""
         self.rep_count = 0
+        self.rep_scores = []
+        self.session_average_score = 0.0
+        self.current_rep_score = 100.0
         self._publish_rep_count()
         print("Rep count reset")
     
