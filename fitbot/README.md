@@ -218,6 +218,9 @@ hmi-lab-scenario/
 - Stand at least 1.5m from the camera
 - Wear contrasting clothes to background
 
+### Recent improvements
+- **Pose-tracker robustness:** smoothing, phase debouncing, and per-rep score aggregation were added to reduce double-counts and stabilize form scores. Tune `phase_dwell_frames` and `min_rep_interval` in the scripts to adapt sensitivity.
+
 ### MQTT connection failed
 - Check that mosquitto container is running:
   ```bash

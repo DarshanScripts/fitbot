@@ -58,7 +58,6 @@ class PoseEstimator:
         self.exercise_type = ExerciseType.NONE
         self.rep_count = 0
         self.phase = ExercisePhase.NEUTRAL
-        self.last_phase = ExercisePhase.NEUTRAL
         self.form_feedback = []
         self.is_active = False
         
@@ -66,14 +65,28 @@ class PoseEstimator:
         self.current_rep_score = 100.0
         self.rep_scores = []  # Store scores for each rep
         self.session_average_score = 0.0
+        self.current_rep_scores = []  # Frame-level scores for the ongoing rep
+        self.last_rep_time = 0.0
+        self.min_rep_interval = 0.5  # seconds between valid reps
         
         # Thresholds for squat detection
-        self.squat_down_angle = 90  # Hip angle when in squat position
-        self.squat_up_angle = 160   # Hip angle when standing
+        self.squat_down_angle = 95   # Hip angle when in squat position
+        self.squat_up_angle = 155    # Hip angle when standing
         
         # Thresholds for row detection
-        self.row_contracted_angle = 45  # Elbow angle when rowing
-        self.row_extended_angle = 150   # Elbow angle when extended
+        self.row_contracted_angle = 55  # Elbow angle when rowing
+        self.row_extended_angle = 140   # Elbow angle when extended
+
+        # Phase debouncing and smoothing
+        self.phase_stable = ExercisePhase.NEUTRAL
+        self.last_phase_stable = ExercisePhase.NEUTRAL
+        self.phase_candidate = ExercisePhase.NEUTRAL
+        self.phase_dwell = 0
+        self.phase_dwell_frames = 3  # Require N consecutive frames to switch phase
+
+        # Simple exponential smoothing for noisy angles
+        self.filters = {}
+        self.smooth_alpha = 0.3
         
         # MQTT setup
         self.mqtt_client = mqtt.Client()
@@ -141,6 +154,29 @@ class PoseEstimator:
         angle = np.arccos(np.clip(cosine_angle, -1.0, 1.0))
         
         return np.degrees(angle)
+
+    def _smooth(self, key: str, value: float) -> float:
+        """EMA smoothing to reduce jitter."""
+        if key not in self.filters:
+            self.filters[key] = value
+        else:
+            self.filters[key] = self.smooth_alpha * value + (1 - self.smooth_alpha) * self.filters[key]
+        return self.filters[key]
+
+    def _landmarks_visible(self, landmarks, ids: List[int], min_vis: float = 0.6) -> bool:
+        return all(landmarks.landmark[i].visibility >= min_vis for i in ids)
+
+    def _update_phase(self, new_phase: ExercisePhase) -> None:
+        """Debounce phase transitions to avoid rapid flips."""
+        if new_phase == self.phase_candidate:
+            self.phase_dwell += 1
+        else:
+            self.phase_candidate = new_phase
+            self.phase_dwell = 1
+
+        if self.phase_dwell >= self.phase_dwell_frames and new_phase != self.phase_stable:
+            self.last_phase_stable = self.phase_stable
+            self.phase_stable = new_phase
     
     def get_landmark_coords(self, landmarks, landmark_id) -> np.ndarray:
         """Extract landmark coordinates as numpy array"""
@@ -151,6 +187,20 @@ class PoseEstimator:
         """Analyze squat form and detect phase. Returns phase, feedback, and form score (0-100)"""
         feedback = []
         score = 100.0
+
+        # Require confident landmarks
+        required_ids = [
+            self.mp_pose.PoseLandmark.LEFT_HIP,
+            self.mp_pose.PoseLandmark.RIGHT_HIP,
+            self.mp_pose.PoseLandmark.LEFT_KNEE,
+            self.mp_pose.PoseLandmark.RIGHT_KNEE,
+            self.mp_pose.PoseLandmark.LEFT_ANKLE,
+            self.mp_pose.PoseLandmark.RIGHT_ANKLE,
+            self.mp_pose.PoseLandmark.LEFT_SHOULDER,
+            self.mp_pose.PoseLandmark.RIGHT_SHOULDER,
+        ]
+        if not self._landmarks_visible(landmarks, [i.value for i in required_ids]):
+            return self.phase_stable, ["Step back and face side"], self.current_rep_score
         
         # Get key landmarks
         hip_left = self.get_landmark_coords(landmarks, self.mp_pose.PoseLandmark.LEFT_HIP)
@@ -162,10 +212,11 @@ class PoseEstimator:
         shoulder_left = self.get_landmark_coords(landmarks, self.mp_pose.PoseLandmark.LEFT_SHOULDER)
         shoulder_right = self.get_landmark_coords(landmarks, self.mp_pose.PoseLandmark.RIGHT_SHOULDER)
         
-        # Calculate hip angle (using average of both sides)
+        # Calculate hip angle (using average of both sides) and smooth
         hip_angle_left = self.calculate_angle(shoulder_left, hip_left, knee_left)
         hip_angle_right = self.calculate_angle(shoulder_right, hip_right, knee_right)
-        hip_angle = (hip_angle_left + hip_angle_right) / 2
+        hip_angle_raw = (hip_angle_left + hip_angle_right) / 2
+        hip_angle = self._smooth("hip_angle", hip_angle_raw)
         
         # Calculate knee angle
         knee_angle_left = self.calculate_angle(hip_left, knee_left, ankle_left)
@@ -173,9 +224,9 @@ class PoseEstimator:
         knee_angle = (knee_angle_left + knee_angle_right) / 2
         
         # Determine phase
-        if hip_angle < self.squat_down_angle + 20:
+        if hip_angle < self.squat_down_angle:
             phase = ExercisePhase.DOWN
-        elif hip_angle > self.squat_up_angle - 20:
+        elif hip_angle > self.squat_up_angle:
             phase = ExercisePhase.UP
         else:
             phase = ExercisePhase.NEUTRAL
@@ -214,13 +265,22 @@ class PoseEstimator:
         
         # Ensure score is within 0-100
         score = max(0.0, min(100.0, score))
-        
+
         return phase, feedback, score
     
     def analyze_row(self, landmarks) -> Tuple[ExercisePhase, List[str], float]:
         """Analyze dumbbell row form and detect phase. Returns phase, feedback, and form score (0-100)"""
         feedback = []
         score = 100.0
+
+        required_ids = [
+            self.mp_pose.PoseLandmark.RIGHT_SHOULDER,
+            self.mp_pose.PoseLandmark.RIGHT_ELBOW,
+            self.mp_pose.PoseLandmark.RIGHT_WRIST,
+            self.mp_pose.PoseLandmark.RIGHT_HIP,
+        ]
+        if not self._landmarks_visible(landmarks, [i.value for i in required_ids]):
+            return self.phase_stable, ["Hold still; move closer"], self.current_rep_score
         
         # Get key landmarks (focusing on right side for single-arm row)
         shoulder_right = self.get_landmark_coords(landmarks, self.mp_pose.PoseLandmark.RIGHT_SHOULDER)
@@ -228,13 +288,14 @@ class PoseEstimator:
         wrist_right = self.get_landmark_coords(landmarks, self.mp_pose.PoseLandmark.RIGHT_WRIST)
         hip_right = self.get_landmark_coords(landmarks, self.mp_pose.PoseLandmark.RIGHT_HIP)
         
-        # Calculate elbow angle
-        elbow_angle = self.calculate_angle(shoulder_right, elbow_right, wrist_right)
+        # Calculate elbow angle (smoothed)
+        elbow_angle_raw = self.calculate_angle(shoulder_right, elbow_right, wrist_right)
+        elbow_angle = self._smooth("elbow_angle", elbow_angle_raw)
         
         # Determine phase
-        if elbow_angle < self.row_contracted_angle + 30:
+        if elbow_angle < self.row_contracted_angle:
             phase = ExercisePhase.UP  # Contracted position
-        elif elbow_angle > self.row_extended_angle - 30:
+        elif elbow_angle > self.row_extended_angle:
             phase = ExercisePhase.DOWN  # Extended position
         else:
             phase = ExercisePhase.NEUTRAL
@@ -295,23 +356,31 @@ class PoseEstimator:
                     feedback = []
                     form_score = 100.0
                 
-                # Update current rep score
+                # Update current rep score and accumulate within a rep
                 self.current_rep_score = form_score
-                
-                # Count reps and save score
-                if self.last_phase == ExercisePhase.DOWN and new_phase == ExercisePhase.UP:
-                    self.rep_count += 1
-                    self.rep_scores.append(self.current_rep_score)
-                    self.session_average_score = sum(self.rep_scores) / len(self.rep_scores)
-                    self._publish_rep_count()
-                    print(f"Rep {self.rep_count} completed! Score: {self.current_rep_score:.1f}%")
-                
-                # Update phase
-                self.last_phase = self.phase
-                self.phase = new_phase
+                if self.phase_stable in (ExercisePhase.DOWN, ExercisePhase.UP):
+                    self.current_rep_scores.append(form_score)
+
+                # Debounced phase update
+                prev_stable = self.phase_stable
+                self._update_phase(new_phase)
+
+                # Handle rep transitions with dwell + min interval
+                now = time.time()
+                if prev_stable != ExercisePhase.DOWN and self.phase_stable == ExercisePhase.DOWN:
+                    self.current_rep_scores = []  # start accumulating for this rep
+                if prev_stable == ExercisePhase.DOWN and self.phase_stable == ExercisePhase.UP:
+                    if (now - self.last_rep_time) >= self.min_rep_interval:
+                        avg_score = np.mean(self.current_rep_scores) if self.current_rep_scores else self.current_rep_score
+                        self.rep_count += 1
+                        self.rep_scores.append(avg_score)
+                        self.session_average_score = sum(self.rep_scores) / len(self.rep_scores)
+                        self.last_rep_time = now
+                        self._publish_rep_count()
+                        print(f"Rep {self.rep_count} completed! Score: {avg_score:.1f}%")
+
+                # Store feedback and publish when present
                 self.form_feedback = feedback
-                
-                # Publish feedback if there's something new
                 if feedback:
                     self._publish_feedback(feedback)
             
@@ -331,7 +400,7 @@ class PoseEstimator:
                     (20, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
         cv2.putText(frame, f"Reps: {self.rep_count}", 
                     (20, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
-        cv2.putText(frame, f"Phase: {self.phase.value}", 
+        cv2.putText(frame, f"Phase: {self.phase_stable.value}", 
                     (20, 85), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
         
         status = "ACTIVE" if self.is_active else "PAUSED"
