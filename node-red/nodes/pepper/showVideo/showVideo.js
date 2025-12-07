@@ -39,7 +39,40 @@ module.exports = RED => {
             }
         });
 
-        
+        events.subscribe(EventPubSub.RESET_NODE_STATE, async () => {
+            resetNodeState(ch);
+            node.status({});
+
+            try {
+                if (!config.url) {
+                    return;
+                }
+
+                if (config.url in urlCache && urlCache[config.url] == false) {
+                    node.status({ fill: "red", shape: "dot", text: node.type + ".invalidUrl" })
+                    return;
+                }
+
+                const { headers } = (await got.head(config.url));
+                const contentType = headers["content-type"] || "";
+                urlCache[config.url] = contentType.startsWith("video/") || 
+                                       config.url.match(/\.(mp4|webm|ogg|mov|avi|mkv|gif)$/i);
+
+                if (!urlCache[config.url]) {
+                    node.status({ fill: "red", shape: "dot", text: node.type + ".invalidUrl" })
+                }
+            } catch (error) {
+                // If HEAD request fails, try to validate by URL extension
+                const hasVideoExtension = config.url.match(/\.(mp4|webm|ogg|mov|avi|mkv|gif)$/i);
+                urlCache[config.url] = hasVideoExtension !== null;
+                
+                if (!hasVideoExtension) {
+                    node.status({ fill: "red", shape: "dot", text: node.type + ".invalidUrl" })
+                    RED.log.warn("Checking " + config.url)
+                    RED.log.warn(error)
+                }
+            }
+        });
     }
     RED.nodes.registerType("Show video", ShowVideoNode);
 }
