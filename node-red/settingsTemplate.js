@@ -237,7 +237,8 @@ module.exports = {
      *      and httpStaticRoot = "/static/"
      *      then "/home/nol/pics/" will be served at "/static/img/"
      */
-    //httpStaticRoot: '/static/',
+    httpStatic: '/data/static/',
+    httpStaticRoot: '/static/',
 
     /*******************************************************************************
      * Runtime Settings
