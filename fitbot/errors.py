@@ -49,3 +49,14 @@ class PoseDetectionError(VideoProcessingError):
     """Exception raised for pose detection errors"""
     def __init__(self, message: str, recoverable: bool = True):
         super().__init__(ErrorType.POSE_DETECTION_FAILED, message, recoverable)
+
+
+class ErrorHandler:
+    """Handles errors during video processing with retry logic"""
+    
+    def __init__(self, max_retries: int = 3, enable_logging: bool = True):
+        self.max_retries = max_retries
+        self.enable_logging = enable_logging
+        self.error_count = {}
+        self.consecutive_errors = 0
+        self.max_consecutive_errors = 10
