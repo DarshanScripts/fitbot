@@ -67,11 +67,11 @@ class PoseEstimator:
         self.session_average_score = 0.0
         self.current_rep_scores = []  # Frame-level scores for the ongoing rep
         self.last_rep_time = 0.0
-        self.min_rep_interval = 0.3  # seconds between valid reps
+        self.min_rep_interval = 0.5  # seconds between valid reps
         
         # Thresholds for squat detection
-        self.squat_down_angle = 110   # Hip angle when in squat position
-        self.squat_up_angle = 145    # Hip angle when standing
+        self.squat_down_angle = 95   # Hip angle when in squat position
+        self.squat_up_angle = 155    # Hip angle when standing
         
         # Thresholds for row detection
         self.row_contracted_angle = 55  # Elbow angle when rowing
@@ -82,11 +82,11 @@ class PoseEstimator:
         self.last_phase_stable = ExercisePhase.NEUTRAL
         self.phase_candidate = ExercisePhase.NEUTRAL
         self.phase_dwell = 0
-        self.phase_dwell_frames = 2  # Require N consecutive frames to switch phase
+        self.phase_dwell_frames = 3  # Require N consecutive frames to switch phase
 
         # Simple exponential smoothing for noisy angles
         self.filters = {}
-        self.smooth_alpha = 0.5
+        self.smooth_alpha = 0.3
         
         # MQTT setup
         self.mqtt_client = mqtt.Client()

@@ -440,3 +440,7 @@ Backup of *.doc*
 
 .venv
 ../fitbot/.venv
+
+# Project documentation and proposals
+VIDEO_NODE_CHANGES.md
+FITBOT - Lab Scenario Group Proposal.pdf
