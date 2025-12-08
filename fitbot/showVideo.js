@@ -39,7 +39,7 @@ module.exports = RED => {
             }
         });
 
-        events.subscribe(EventPubSub.RESET_NODE_STATE, async () => {
+        const resetSubscription = events.subscribe(EventPubSub.RESET_NODE_STATE, async () => {
             resetNodeState(ch);
             node.status({});
 
@@ -56,7 +56,7 @@ module.exports = RED => {
                 const { headers } = (await got.head(config.url));
                 const contentType = headers["content-type"] || "";
                 urlCache[config.url] = contentType.startsWith("video/") || 
-                                       config.url.match(/\.(mp4|webm|ogg|mov|avi|mkv|gif)$/i);
+                                       config.url.match(/\.(mp4|webm|ogg|mov|avi|gif)$/i);
 
                 if (!urlCache[config.url]) {
                     node.status({ fill: "red", shape: "dot", text: node.type + ".invalidUrl" })
@@ -72,6 +72,10 @@ module.exports = RED => {
                     RED.log.warn(error)
                 }
             }
+        });
+
+        node.on("close", () => {
+            resetSubscription.unsubscribe();
         });
     }
     RED.nodes.registerType("Show video", ShowVideoNode);
