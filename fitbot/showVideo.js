@@ -70,8 +70,10 @@ module.exports = RED => {
                 
                 if (!hasVideoExtension) {
                     node.status({ fill: "red", shape: "dot", text: node.type + ".invalidUrl" })
-                    RED.log.warn("Checking " + config.url)
-                    RED.log.warn(error)
+                    RED.log.warn(`[ShowVideoNode] Failed to validate video URL: ${config.url}`);
+                    RED.log.warn(`[ShowVideoNode] Error: ${error.message}`);
+                } else {
+                    RED.log.info(`[ShowVideoNode] Validated URL by extension: ${config.url}`);
                 }
             }
         });
