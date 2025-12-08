@@ -37,3 +37,15 @@ class CameraError(VideoProcessingError):
     """Exception raised for camera-related errors"""
     def __init__(self, message: str, recoverable: bool = False):
         super().__init__(ErrorType.CAMERA_NOT_FOUND, message, recoverable)
+
+
+class FrameError(VideoProcessingError):
+    """Exception raised for frame reading/processing errors"""
+    def __init__(self, message: str, recoverable: bool = True):
+        super().__init__(ErrorType.FRAME_READ_FAILED, message, recoverable)
+
+
+class PoseDetectionError(VideoProcessingError):
+    """Exception raised for pose detection errors"""
+    def __init__(self, message: str, recoverable: bool = True):
+        super().__init__(ErrorType.POSE_DETECTION_FAILED, message, recoverable)
