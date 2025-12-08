@@ -49,7 +49,7 @@ module.exports = RED => {
                     return;
                 }
 
-                if (config.url in urlCache && urlCache[config.url] == false) {
+                if (config.url in urlCache && urlCache[config.url] === false) {
                     node.status({ fill: "red", shape: "dot", text: node.type + ".invalidUrl" })
                     return;
                 }
