@@ -437,3 +437,6 @@ Backup of *.doc*
 
 /sawyer/
 **/docker-compose.bak
+
+.venv
+../fitbot/.venv
