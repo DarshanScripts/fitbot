@@ -31,3 +31,9 @@ class VideoProcessingError(Exception):
         self.message = message
         self.recoverable = recoverable
         super().__init__(self.message)
+
+
+class CameraError(VideoProcessingError):
+    """Exception raised for camera-related errors"""
+    def __init__(self, message: str, recoverable: bool = False):
+        super().__init__(ErrorType.CAMERA_NOT_FOUND, message, recoverable)
