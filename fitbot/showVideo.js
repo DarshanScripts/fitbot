@@ -8,6 +8,7 @@ module.exports = RED => {
     const urlCache = {};
     const events = new EventPubSub();
     const VIDEO_EXTENSIONS = /\.(mp4|webm|ogg|mov|avi|mkv|gif)$/i;
+    const HTTP_TIMEOUT = 5000;
 
     function resetNodeState(ch) {
         if (lastReset + 100 > Date.now()) {
@@ -54,7 +55,7 @@ module.exports = RED => {
                     return;
                 }
 
-                const { headers } = (await got.head(config.url));
+                const { headers } = (await got.head(config.url, { timeout: HTTP_TIMEOUT }));
                 const contentType = headers["content-type"] || "";
                 urlCache[config.url] = contentType.startsWith("video/") || 
                                        VIDEO_EXTENSIONS.test(config.url);
