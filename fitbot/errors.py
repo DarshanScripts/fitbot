@@ -22,3 +22,12 @@ class ErrorType(Enum):
     CAMERA_DISCONNECTED = "camera_disconnected"
     FRAME_READ_FAILED = "frame_read_failed"
     POSE_DETECTION_FAILED = "pose_detection_failed"
+
+
+class VideoProcessingError(Exception):
+    """Base exception for video processing errors"""
+    def __init__(self, error_type: ErrorType, message: str, recoverable: bool = True):
+        self.error_type = error_type
+        self.message = message
+        self.recoverable = recoverable
+        super().__init__(self.message)
