@@ -60,3 +60,15 @@ class ErrorHandler:
         self.error_count = {}
         self.consecutive_errors = 0
         self.max_consecutive_errors = 10
+        
+    def reset_error_count(self, error_type: ErrorType):
+        """Reset error count for a specific error type"""
+        if error_type in self.error_count:
+            self.error_count[error_type] = 0
+        self.consecutive_errors = 0
+    
+    def log_error(self, error: Exception, context: str = ""):
+        """Log error with context"""
+        if self.enable_logging:
+            error_msg = f"{context}: {str(error)}" if context else str(error)
+            logger.error(error_msg)
