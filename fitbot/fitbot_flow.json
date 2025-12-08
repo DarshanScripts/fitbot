@@ -40,7 +40,7 @@
         "type": "function",
         "z": "fitbot_tab",
         "name": "Initialize Session",
-        "func": "// Initialize FITBOT session variables\nflow.set('squat_reps', 0);\nflow.set('row_reps', 0);\nflow.set('current_exercise', 'none');\nflow.set('target_reps', 10);\nflow.set('last_rep', 0);\nflow.set('use_camera', false);\n\nreturn msg;",
+        "func": "// Initialize FITBOT session variables\nflow.set('squat_reps', 0);\nflow.set('row_reps', 0);\nflow.set('current_exercise', 'none');\nflow.set('target_reps', 5);\nflow.set('last_rep', 0);\nflow.set('use_camera', false);\n\nreturn msg;",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
@@ -51,6 +51,7 @@
         "y": 200,
         "wires": [
             [
+                "fitbot_show_welcome",
                 "fitbot_greet"
             ]
         ]
@@ -63,6 +64,18 @@
         "animation": "animations/Stand/Gestures/Hey_3",
         "x": 290,
         "y": 280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fitbot_show_welcome",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Show Welcome Screen",
+        "url": "http://172.30.36.139:1880/static/images/fitbot_welcome.png",
+        "x": 490,
+        "y": 140,
         "wires": [
             []
         ]
@@ -95,9 +108,23 @@
         "y": 200,
         "wires": [
             [
+                "fitbot_show_exercise_menu",
                 "fitbot_listen_goal",
-                "fitbot_you_gesture"
+                "fitbot_you_gesture",
+                "fitbot_listening_gesture"
             ]
+        ]
+    },
+    {
+        "id": "fitbot_show_exercise_menu",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Show Exercise Options",
+        "url": "http://172.30.36.139:1880/static/images/exercise_menu.jpg",
+        "x": 930,
+        "y": 140,
+        "wires": [
+            []
         ]
     },
     {
@@ -108,6 +135,18 @@
         "animation": "animations/Stand/Gestures/You_1",
         "x": 710,
         "y": 280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fitbot_listening_gesture",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Listening Gesture",
+        "animation": "animations/Stand/Gestures/Thinking_1",
+        "x": 930,
+        "y": 260,
         "wires": [
             []
         ]
@@ -161,6 +200,8 @@
         "y": 140,
         "wires": [
             [
+                "fitbot_squat_card",
+                "fitbot_squat_celebrate",
                 "fitbot_squat_confirm",
                 "fitbot_squat_show_tablet",
                 "fitbot_send_squat_cmd"
@@ -168,11 +209,31 @@
         ]
     },
     {
+        "id": "fitbot_squat_card",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Show Squat Card",
+        "url": "http://172.30.36.139:1880/static/images/squat_card.png",
+        "x": 1380,
+        "y": 60,
+        "wires": [[]]
+    },
+    {
+        "id": "fitbot_squat_celebrate",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Celebration",
+        "animation": "animations/Stand/Gestures/Enthusiastic_5",
+        "x": 1380,
+        "y": 100,
+        "wires": [[]]
+    },
+    {
         "id": "fitbot_send_squat_cmd",
         "type": "function",
         "z": "fitbot_tab",
         "name": "Prepare Squat Command",
-        "func": "msg.payload = JSON.stringify({\n    action: 'start',\n    exercise: 'squat',\n    target_reps: 10\n});\nreturn msg;",
+        "func": "msg.payload = JSON.stringify({\n    action: 'start',\n    exercise: 'squat',\n    target_reps: 5\n});\nreturn msg;",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
@@ -203,6 +264,8 @@
         "y": 320,
         "wires": [
             [
+                "fitbot_row_card",
+                "fitbot_row_celebrate",
                 "fitbot_row_confirm",
                 "fitbot_row_show_tablet",
                 "fitbot_send_row_cmd"
@@ -210,11 +273,31 @@
         ]
     },
     {
+        "id": "fitbot_row_card",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Show Row Card",
+        "url": "http://172.30.36.139:1880/static/images/row_card.png",
+        "x": 1380,
+        "y": 360,
+        "wires": [[]]
+    },
+    {
+        "id": "fitbot_row_celebrate",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Celebration",
+        "animation": "animations/Stand/Gestures/Yes_1",
+        "x": 1380,
+        "y": 400,
+        "wires": [[]]
+    },
+    {
         "id": "fitbot_send_row_cmd",
         "type": "function",
         "z": "fitbot_tab",
         "name": "Prepare Row Command",
-        "func": "msg.payload = JSON.stringify({\n    action: 'start',\n    exercise: 'row',\n    target_reps: 10\n});\nreturn msg;",
+        "func": "msg.payload = JSON.stringify({\n    action: 'start',\n    exercise: 'row',\n    target_reps: 5\n});\nreturn msg;",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
@@ -268,7 +351,7 @@
         "type": "Show video",
         "z": "fitbot_tab",
         "name": "Show Squat Demo",
-        "url": "http://localhost:1880/static/videos/squat_demo.mp4",
+        "url": "http://172.30.36.139:1880/static/videos/squat_demo.mp4",
         "x": 1420,
         "y": 140,
         "wires": [
@@ -332,9 +415,125 @@
         "y": 80,
         "wires": [
             [
-                "fitbot_squat_start_coaching"
+                "fitbot_squat_countdown_3"
             ]
         ]
+    },
+    {
+        "id": "fitbot_squat_countdown_3",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Countdown 3",
+        "url": "http://172.30.36.139:1880/static/images/countdown_3.png",
+        "x": 2360,
+        "y": 20,
+        "wires": [["fitbot_squat_say_3"]]
+    },
+    {
+        "id": "fitbot_squat_say_3",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say 3",
+        "language": "English",
+        "text": "3",
+        "isAnimated": false,
+        "x": 2360,
+        "y": 60,
+        "wires": [["fitbot_squat_wait_1"]]
+    },
+    {
+        "id": "fitbot_squat_wait_1",
+        "type": "Wait time",
+        "z": "fitbot_tab",
+        "name": "Wait 1s",
+        "time": "1",
+        "x": 2500,
+        "y": 20,
+        "wires": [["fitbot_squat_countdown_2"]]
+    },
+    {
+        "id": "fitbot_squat_countdown_2",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Countdown 2",
+        "url": "http://172.30.36.139:1880/static/images/countdown_2.png",
+        "x": 2640,
+        "y": 20,
+        "wires": [["fitbot_squat_say_2"]]
+    },
+    {
+        "id": "fitbot_squat_say_2",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say 2",
+        "language": "English",
+        "text": "2",
+        "isAnimated": false,
+        "x": 2640,
+        "y": 60,
+        "wires": [["fitbot_squat_wait_2"]]
+    },
+    {
+        "id": "fitbot_squat_wait_2",
+        "type": "Wait time",
+        "z": "fitbot_tab",
+        "name": "Wait 1s",
+        "time": "1",
+        "x": 2780,
+        "y": 20,
+        "wires": [["fitbot_squat_countdown_1"]]
+    },
+    {
+        "id": "fitbot_squat_countdown_1",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Countdown 1",
+        "url": "http://172.30.36.139:1880/static/images/countdown_1.png",
+        "x": 2920,
+        "y": 20,
+        "wires": [["fitbot_squat_say_1"]]
+    },
+    {
+        "id": "fitbot_squat_say_1",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say 1",
+        "language": "English",
+        "text": "1",
+        "isAnimated": false,
+        "x": 2920,
+        "y": 60,
+        "wires": [["fitbot_squat_wait_3"]]
+    },
+    {
+        "id": "fitbot_squat_wait_3",
+        "type": "Wait time",
+        "z": "fitbot_tab",
+        "name": "Wait 1s",
+        "time": "1",
+        "x": 3060,
+        "y": 20,
+        "wires": [["fitbot_squat_countdown_go"]]
+    },
+    {
+        "id": "fitbot_squat_countdown_go",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Countdown GO",
+        "url": "http://172.30.36.139:1880/static/images/countdown_go.png",
+        "x": 3200,
+        "y": 20,
+        "wires": [["fitbot_squat_show_exercise_video"]]
+    },
+    {
+        "id": "fitbot_squat_show_exercise_video",
+        "type": "Show video",
+        "z": "fitbot_tab",
+        "name": "Loop Squat Demo",
+        "url": "http://172.30.36.139:1880/static/videos/squat_demo.mp4",
+        "x": 3360,
+        "y": 20,
+        "wires": [["fitbot_squat_start_coaching"]]
     },
     {
         "id": "fitbot_squat_start_coaching",
@@ -342,7 +541,7 @@
         "z": "fitbot_tab",
         "name": "Start Coaching",
         "language": "English",
-        "text": "Perfect! Let's do 10 reps. Remember to breathe. Inhale as you go down, exhale as you push up. Starting now!",
+        "text": "Perfect! Let's do 5 reps. Remember to breathe. Inhale as you go down, exhale as you push up. Starting now!",
         "isAnimated": true,
         "x": 2440,
         "y": 80,
@@ -391,7 +590,7 @@
         "type": "function",
         "z": "fitbot_tab",
         "name": "Check Squat Rep",
-        "func": "var repCount = flow.get('squat_reps') || 0;\nvar lastRep = flow.get('last_rep') || 0;\nvar targetReps = 10;\n\n// Simulate rep if no camera (for testing)\n// In real use, MQTT will update squat_reps\nif (!flow.get('use_camera')) {\n    repCount++;\n    flow.set('squat_reps', repCount);\n}\n\n// Check if we have a new rep to announce\nif (repCount > lastRep) {\n    flow.set('last_rep', repCount);\n    \n    var feedbacks = [\n        \"One! Good start!\",\n        \"Two! Keep it up!\",\n        \"Three! Great depth!\",\n        \"Four! Knees out!\",\n        \"Five! Halfway there!\",\n        \"Six! You are doing great!\",\n        \"Seven! Almost there!\",\n        \"Eight! Push through!\",\n        \"Nine! One more!\",\n        \"Ten! Excellent work!\"\n    ];\n    \n    if (repCount <= 10) {\n        msg.payload = feedbacks[repCount - 1];\n    }\n    \n    if (repCount >= targetReps) {\n        // Set complete\n        return [null, msg];\n    }\n    \n    return [msg, null];\n}\n\n// No new rep, continue waiting\nmsg.payload = null;\nreturn [msg, null];",
+        "func": "var repCount = flow.get('squat_reps') || 0;\nvar lastRep = flow.get('last_rep') || 0;\nvar targetReps = 5;\n\n// Simulate rep if no camera (for testing)\n// In real use, MQTT will update squat_reps\nif (!flow.get('use_camera')) {\n    repCount++;\n    flow.set('squat_reps', repCount);\n}\n\n// Check if we have a new rep to announce\nif (repCount > lastRep) {\n    flow.set('last_rep', repCount);\n    \n    var feedbacks = [\n        \"One! Good start!\",\n        \"Two! Keep it up!\",\n        \"Three! Great depth!\",\n        \"Four! One more!\",\n        \"Five! Excellent work!\"\n    ];\n    \n    if (repCount <= 5) {\n        msg.payload = feedbacks[repCount - 1];\n    }\n    \n    if (repCount >= targetReps) {\n        // Set complete\n        return [null, msg];\n    }\n    \n    return [msg, null];\n}\n\n// No new rep, continue waiting\nmsg.payload = null;\nreturn [msg, null];",
         "outputs": 2,
         "timeout": "",
         "noerr": 0,
@@ -454,7 +653,7 @@
         "type": "function",
         "z": "fitbot_tab",
         "name": "Continue Loop",
-        "func": "var repCount = flow.get('squat_reps') || 0;\nif (repCount < 10) {\n    return msg;\n}\nreturn null;",
+        "func": "var repCount = flow.get('squat_reps') || 0;\nif (repCount < 5) {\n    return msg;\n}\nreturn null;",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
@@ -475,7 +674,7 @@
         "z": "fitbot_tab",
         "name": "Squat Complete",
         "language": "English",
-        "text": "Fantastic job! You completed 10 squats! Your form looked great. Take a moment to rest and stretch your legs.",
+        "text": "Fantastic job! You completed 5 squats! Your form looked great. Take a moment to rest and stretch your legs.",
         "isAnimated": true,
         "x": 3120,
         "y": 160,
@@ -519,7 +718,7 @@
         "type": "Show video",
         "z": "fitbot_tab",
         "name": "Show Row Demo",
-        "url": "http://localhost:1880/static/videos/row_demo.mp4",
+        "url": "http://172.30.36.139:1880/static/videos/row_demo.mp4",
         "x": 1420,
         "y": 320,
         "wires": [
@@ -583,9 +782,125 @@
         "y": 280,
         "wires": [
             [
-                "fitbot_row_start_coaching"
+                "fitbot_row_countdown_3"
             ]
         ]
+    },
+    {
+        "id": "fitbot_row_countdown_3",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Countdown 3",
+        "url": "http://172.30.36.139:1880/static/images/countdown_3.png",
+        "x": 2360,
+        "y": 220,
+        "wires": [["fitbot_row_say_3"]]
+    },
+    {
+        "id": "fitbot_row_say_3",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say 3",
+        "language": "English",
+        "text": "3",
+        "isAnimated": false,
+        "x": 2360,
+        "y": 260,
+        "wires": [["fitbot_row_wait_1"]]
+    },
+    {
+        "id": "fitbot_row_wait_1",
+        "type": "Wait time",
+        "z": "fitbot_tab",
+        "name": "Wait 1s",
+        "time": "1",
+        "x": 2500,
+        "y": 220,
+        "wires": [["fitbot_row_countdown_2"]]
+    },
+    {
+        "id": "fitbot_row_countdown_2",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Countdown 2",
+        "url": "http://172.30.36.139:1880/static/images/countdown_2.png",
+        "x": 2640,
+        "y": 220,
+        "wires": [["fitbot_row_say_2"]]
+    },
+    {
+        "id": "fitbot_row_say_2",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say 2",
+        "language": "English",
+        "text": "2",
+        "isAnimated": false,
+        "x": 2640,
+        "y": 260,
+        "wires": [["fitbot_row_wait_2"]]
+    },
+    {
+        "id": "fitbot_row_wait_2",
+        "type": "Wait time",
+        "z": "fitbot_tab",
+        "name": "Wait 1s",
+        "time": "1",
+        "x": 2780,
+        "y": 220,
+        "wires": [["fitbot_row_countdown_1"]]
+    },
+    {
+        "id": "fitbot_row_countdown_1",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Countdown 1",
+        "url": "http://172.30.36.139:1880/static/images/countdown_1.png",
+        "x": 2920,
+        "y": 220,
+        "wires": [["fitbot_row_say_1"]]
+    },
+    {
+        "id": "fitbot_row_say_1",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say 1",
+        "language": "English",
+        "text": "1",
+        "isAnimated": false,
+        "x": 2920,
+        "y": 260,
+        "wires": [["fitbot_row_wait_3"]]
+    },
+    {
+        "id": "fitbot_row_wait_3",
+        "type": "Wait time",
+        "z": "fitbot_tab",
+        "name": "Wait 1s",
+        "time": "1",
+        "x": 3060,
+        "y": 220,
+        "wires": [["fitbot_row_countdown_go"]]
+    },
+    {
+        "id": "fitbot_row_countdown_go",
+        "type": "Show image",
+        "z": "fitbot_tab",
+        "name": "Countdown GO",
+        "url": "http://172.30.36.139:1880/static/images/countdown_go.png",
+        "x": 3200,
+        "y": 220,
+        "wires": [["fitbot_row_show_exercise_video"]]
+    },
+    {
+        "id": "fitbot_row_show_exercise_video",
+        "type": "Show video",
+        "z": "fitbot_tab",
+        "name": "Loop Row Demo",
+        "url": "http://172.30.36.139:1880/static/videos/row_demo.mp4",
+        "x": 3360,
+        "y": 220,
+        "wires": [["fitbot_row_start_coaching"]]
     },
     {
         "id": "fitbot_row_start_coaching",
@@ -593,7 +908,7 @@
         "z": "fitbot_tab",
         "name": "Start Coaching",
         "language": "English",
-        "text": "Great! Let's do 10 reps on each side. Keep your core tight and control the movement. Starting now!",
+        "text": "Great! Let's do 5 reps on each side. Keep your core tight and control the movement. Starting now!",
         "isAnimated": true,
         "x": 2440,
         "y": 280,
@@ -642,7 +957,7 @@
         "type": "function",
         "z": "fitbot_tab",
         "name": "Check Row Rep",
-        "func": "var repCount = flow.get('row_reps') || 0;\nvar lastRep = flow.get('last_rep') || 0;\nvar targetReps = 10;\n\n// Simulate rep if no camera (for testing)\nif (!flow.get('use_camera')) {\n    repCount++;\n    flow.set('row_reps', repCount);\n}\n\n// Check if we have a new rep to announce\nif (repCount > lastRep) {\n    flow.set('last_rep', repCount);\n    \n    var feedbacks = [\n        \"One! Nice pull!\",\n        \"Two! Keep it controlled!\",\n        \"Three! Good squeeze!\",\n        \"Four! Elbow tight!\",\n        \"Five! Halfway!\",\n        \"Six! Great form!\",\n        \"Seven! Stay strong!\",\n        \"Eight! Almost done!\",\n        \"Nine! One more!\",\n        \"Ten! Perfect!\"\n    ];\n    \n    if (repCount <= 10) {\n        msg.payload = feedbacks[repCount - 1];\n    }\n    \n    if (repCount >= targetReps) {\n        return [null, msg];\n    }\n    \n    return [msg, null];\n}\n\nmsg.payload = null;\nreturn [msg, null];",
+        "func": "var repCount = flow.get('row_reps') || 0;\nvar lastRep = flow.get('last_rep') || 0;\nvar targetReps = 5;\n\n// Simulate rep if no camera (for testing)\nif (!flow.get('use_camera')) {\n    repCount++;\n    flow.set('row_reps', repCount);\n}\n\n// Check if we have a new rep to announce\nif (repCount > lastRep) {\n    flow.set('last_rep', repCount);\n    \n    var feedbacks = [\n        \"One! Nice pull!\",\n        \"Two! Keep it controlled!\",\n        \"Three! Good squeeze!\",\n        \"Four! One more!\",\n        \"Five! Perfect!\"\n    ];\n    \n    if (repCount <= 5) {\n        msg.payload = feedbacks[repCount - 1];\n    }\n    \n    if (repCount >= targetReps) {\n        return [null, msg];\n    }\n    \n    return [msg, null];\n}\n\nmsg.payload = null;\nreturn [msg, null];",
         "outputs": 2,
         "timeout": "",
         "noerr": 0,
@@ -706,7 +1021,7 @@
         "z": "fitbot_tab",
         "name": "Row Complete",
         "language": "English",
-        "text": "Awesome work! You completed 10 rows! Your back muscles will thank you. Remember to do the other side too!",
+        "text": "Awesome work! You completed 5 rows! Your back muscles will thank you. Remember to do the other side too!",
         "isAnimated": true,
         "x": 3120,
         "y": 360,
@@ -993,7 +1308,7 @@
         "type": "Show video",
         "z": "fitbot_tab",
         "name": "Show Squat Guide",
-        "url": "http://localhost:1880/static/videos/squat_demo.mp4",
+        "url": "http://172.30.36.139:1880/static/videos/squat_demo.mp4",
         "x": 1950,
         "y": 140,
         "wires": [
@@ -1017,7 +1332,7 @@
         "type": "Show video",
         "z": "fitbot_tab",
         "name": "Show Row Guide",
-        "url": "http://localhost:1880/static/videos/row_demo.mp4",
+        "url": "http://172.30.36.139:1880/static/videos/row_demo.mp4",
         "x": 1950,
         "y": 340,
         "wires": [
