@@ -7,6 +7,7 @@ module.exports = RED => {
 
     const urlCache = {};
     const events = new EventPubSub();
+    const VIDEO_EXTENSIONS = /\.(mp4|webm|ogg|mov|avi|mkv|gif)$/i;
 
     function resetNodeState(ch) {
         if (lastReset + 100 > Date.now()) {
@@ -56,15 +57,15 @@ module.exports = RED => {
                 const { headers } = (await got.head(config.url));
                 const contentType = headers["content-type"] || "";
                 urlCache[config.url] = contentType.startsWith("video/") || 
-                                       config.url.match(/\.(mp4|webm|ogg|mov|avi|gif)$/i);
+                                       VIDEO_EXTENSIONS.test(config.url);
 
                 if (!urlCache[config.url]) {
                     node.status({ fill: "red", shape: "dot", text: node.type + ".invalidUrl" })
                 }
             } catch (error) {
                 // If HEAD request fails, try to validate by URL extension
-                const hasVideoExtension = config.url.match(/\.(mp4|webm|ogg|mov|avi|mkv|gif)$/i);
-                urlCache[config.url] = hasVideoExtension !== null;
+                const hasVideoExtension = VIDEO_EXTENSIONS.test(config.url);
+                urlCache[config.url] = hasVideoExtension;
                 
                 if (!hasVideoExtension) {
                     node.status({ fill: "red", shape: "dot", text: node.type + ".invalidUrl" })
