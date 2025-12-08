@@ -69,9 +69,9 @@ class PoseEstimator:
         self.last_rep_time = 0.0
         self.min_rep_interval = 0.5  # seconds between valid reps
         
-        # Thresholds for squat detection
-        self.squat_down_angle = 95   # Hip angle when in squat position
-        self.squat_up_angle = 155    # Hip angle when standing
+        # Thresholds for squat detection (more lenient)
+        self.squat_down_angle = 110   # Hip angle when in squat position (was 95)
+        self.squat_up_angle = 145    # Hip angle when standing (was 155)
         
         # Thresholds for row detection
         self.row_contracted_angle = 55  # Elbow angle when rowing
@@ -82,7 +82,7 @@ class PoseEstimator:
         self.last_phase_stable = ExercisePhase.NEUTRAL
         self.phase_candidate = ExercisePhase.NEUTRAL
         self.phase_dwell = 0
-        self.phase_dwell_frames = 3  # Require N consecutive frames to switch phase
+        self.phase_dwell_frames = 2  # Require N consecutive frames to switch phase (reduced from 3)
 
         # Simple exponential smoothing for noisy angles
         self.filters = {}
@@ -230,6 +230,9 @@ class PoseEstimator:
             phase = ExercisePhase.UP
         else:
             phase = ExercisePhase.NEUTRAL
+        
+        # Debug output
+        print(f"Hip angle: {hip_angle:.1f}° | Phase: {phase.value} | Stable: {self.phase_stable.value}")
         
         # Form checks with scoring
         # 1. Knee tracking (25 points)
@@ -392,8 +395,8 @@ class PoseEstimator:
     def _draw_info(self, frame: np.ndarray):
         """Draw exercise info on frame"""
         # Background rectangle
-        cv2.rectangle(frame, (10, 10), (300, 130), (0, 0, 0), -1)
-        cv2.rectangle(frame, (10, 10), (300, 130), (0, 255, 0), 2)
+        cv2.rectangle(frame, (10, 10), (300, 160), (0, 0, 0), -1)
+        cv2.rectangle(frame, (10, 10), (300, 160), (0, 255, 0), 2)
         
         # Exercise info
         cv2.putText(frame, f"Exercise: {self.exercise_type.value.upper()}", 
@@ -403,14 +406,20 @@ class PoseEstimator:
         cv2.putText(frame, f"Phase: {self.phase_stable.value}", 
                     (20, 85), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
         
+        # Show current angle for debugging
+        if 'hip_angle' in self.filters:
+            angle_color = (0, 255, 255) if self.phase_stable == ExercisePhase.DOWN else (255, 255, 255)
+            cv2.putText(frame, f"Angle: {self.filters['hip_angle']:.1f}", 
+                        (20, 110), cv2.FONT_HERSHEY_SIMPLEX, 0.6, angle_color, 2)
+        
         status = "ACTIVE" if self.is_active else "PAUSED"
         color = (0, 255, 0) if self.is_active else (0, 0, 255)
         cv2.putText(frame, f"Status: {status}", 
-                    (20, 110), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+                    (20, 135), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
         
         # Draw feedback
         if self.form_feedback:
-            y_offset = 150
+            y_offset = 170
             for fb in self.form_feedback[:3]:  # Show max 3 feedback items
                 cv2.putText(frame, f"• {fb}", 
                             (20, y_offset), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
