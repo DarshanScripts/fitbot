@@ -34,6 +34,7 @@ MQTT_PORT = 1884  # Pepper middleware uses 1884
 # MQTT Topics
 MQTT_TOPIC_REP_COUNT = "fitbot/rep_count"
 MQTT_TOPIC_FORM_FEEDBACK = "fitbot/form_feedback"
+MQTT_TOPIC_FORM_CORRECTION = "fitbot/form_correction"
 MQTT_TOPIC_EXERCISE_STATUS = "fitbot/exercise_status"
 MQTT_TOPIC_COMMAND = "fitbot/command"
 
@@ -205,6 +206,10 @@ class PoseEstimatorPepper:
         self.session_start_time = None
         self.session_data = {}
         
+        # Form correction tracking
+        self.last_correction = None
+        self.last_correction_time = 0
+        
         # MQTT setup
         self.mqtt_client = mqtt.Client()
         self.mqtt_client.on_connect = self._on_mqtt_connect
@@ -311,6 +316,7 @@ class PoseEstimatorPepper:
         """Analyze squat form and detect phase. Returns phase, feedback, and form score (0-100)"""
         feedback = []
         score = 100.0
+        correction_type = None
 
         required_ids = [
             self.mp_pose.PoseLandmark.LEFT_HIP,
@@ -363,6 +369,8 @@ class PoseEstimatorPepper:
             deduction = min(25, knee_deviation * 100)  # Scale deduction
             score -= deduction
             feedback.append("Keep knees over toes")
+            if not correction_type:
+                correction_type = "knee_alignment"
         
         # 2. Depth check (35 points) - only when in down position
         if phase == ExercisePhase.DOWN:
@@ -375,6 +383,8 @@ class PoseEstimatorPepper:
                 deduction = min(35, abs(depth_diff) * 200)
                 score -= deduction
                 feedback.append("Go a bit deeper")
+                if not correction_type:
+                    correction_type = "squat_depth"
         
         # 3. Back angle (40 points)
         shoulder_mid = (shoulder_left + shoulder_right) / 2
@@ -385,9 +395,14 @@ class PoseEstimatorPepper:
             deduction = min(40, (back_angle_deg - 30) * 2)
             score -= deduction
             feedback.append("Keep your back straight")
+            if not correction_type:
+                correction_type = "back_posture"
         
         # Ensure score is within 0-100
         score = max(0.0, min(100.0, score))
+        
+        # Store correction type for later publishing
+        self.last_correction = correction_type
         
         return phase, feedback, score
     
@@ -395,6 +410,7 @@ class PoseEstimatorPepper:
         """Analyze dumbbell row form and detect phase. Returns phase, feedback, and form score (0-100)"""
         feedback = []
         score = 100.0
+        correction_type = None
 
         required_ids = [
             self.mp_pose.PoseLandmark.RIGHT_SHOULDER,
@@ -427,6 +443,8 @@ class PoseEstimatorPepper:
             deduction = min(40, (elbow_deviation - 0.15) * 150)
             score -= deduction
             feedback.append("Keep elbow close to body")
+            if not correction_type:
+                correction_type = "elbow_position"
         
         # 2. Back position (40 points)
         shoulder_y = shoulder_right[1]
@@ -436,6 +454,8 @@ class PoseEstimatorPepper:
             deduction = min(40, (back_deviation - 0.1) * 200)
             score -= deduction
             feedback.append("Keep your back flat")
+            if not correction_type:
+                correction_type = "back_flatness"
         
         # 3. Range of motion bonus (20 points)
         if phase == ExercisePhase.UP and elbow_angle < 60:
@@ -446,6 +466,9 @@ class PoseEstimatorPepper:
         
         # Ensure score is within 0-100
         score = max(0.0, min(100.0, score))
+        
+        # Store correction type for later publishing
+        self.last_correction = correction_type
         
         return phase, feedback, score
     
@@ -504,6 +527,12 @@ class PoseEstimatorPepper:
                 
                 if feedback:
                     self._publish_feedback(feedback)
+                
+                # Publish form correction (rate limited to every 10 seconds)
+                current_time = time.time()
+                if self.last_correction and (current_time - self.last_correction_time > 10):
+                    self._publish_correction(self.last_correction)
+                    self.last_correction_time = current_time
             
             self._draw_info(display_frame)
         
@@ -580,6 +609,19 @@ class PoseEstimatorPepper:
             self.mqtt_client.publish(MQTT_TOPIC_FORM_FEEDBACK, json.dumps(data))
         except Exception as e:
             print(f"Error publishing feedback: {e}")
+    
+    def _publish_correction(self, correction_type: str):
+        """Publish form correction for animation demonstration"""
+        try:
+            data = {
+                "exercise": self.exercise_type.value,
+                "correction": correction_type,
+                "timestamp": time.time()
+            }
+            self.mqtt_client.publish(MQTT_TOPIC_FORM_CORRECTION, json.dumps(data))
+            print(f"Published correction: {correction_type}")
+        except Exception as e:
+            print(f"Error publishing correction: {e}")
     
     def _publish_status(self, status: str, exercise: str):
         """Publish exercise status to MQTT"""
