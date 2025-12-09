@@ -7,6 +7,8 @@ Handles camera errors, frame processing errors, and pose detection failures
 import cv2
 import logging
 from enum import Enum
+from typing import Optional, Callable
+from functools import wraps
 
 # Configure logging
 logging.basicConfig(
@@ -22,6 +24,14 @@ class ErrorType(Enum):
     CAMERA_DISCONNECTED = "camera_disconnected"
     FRAME_READ_FAILED = "frame_read_failed"
     POSE_DETECTION_FAILED = "pose_detection_failed"
+    INVALID_FRAME = "invalid_frame"
+    PROCESSING_TIMEOUT = "processing_timeout"
+    MEDIAPIPE_ERROR = "mediapipe_error"
+    MQTT_ERROR = "mqtt_error"
+    INVALID_FRAME = "invalid_frame"
+    PROCESSING_TIMEOUT = "processing_timeout"
+    MEDIAPIPE_ERROR = "mediapipe_error"
+    MQTT_ERROR = "mqtt_error"
 
 
 class VideoProcessingError(Exception):
@@ -112,9 +122,9 @@ class CameraHandler:
         self.camera_index = camera_index
         self.width = width
         self.height = height
-        self.cap = None
+        self.cap: Optional[cv2.VideoCapture] = None
         
-    def initialize_camera(self):
+    def initialize_camera(self) -> cv2.VideoCapture:
         """
         Initialize camera with error handling
         Raises CameraError if camera cannot be opened
@@ -164,7 +174,7 @@ class CameraHandler:
             logger.error(f"Failed to reconnect camera: {e.message}")
             return False
     
-    def read_frame_safe(self):
+    def read_frame_safe(self) -> tuple[bool, Optional[cv2.Mat]]:
         """
         Safely read a frame from camera with error handling
         Returns (success, frame) tuple
@@ -233,3 +243,81 @@ class FrameValidator:
             return False
         
         return True
+
+
+def retry_on_error(max_retries: int = 3, error_types: tuple = (Exception,)):
+    """
+    Decorator to retry function on specific errors
+    
+    Args:
+        max_retries: Maximum number of retry attempts
+        error_types: Tuple of exception types to catch and retry
+    """
+    def decorator(func: Callable):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            retries = 0
+            while retries < max_retries:
+                try:
+                    return func(*args, **kwargs)
+                except error_types as e:
+                    retries += 1
+                    logger.warning(f"Attempt {retries}/{max_retries} failed: {str(e)}")
+                    if retries >= max_retries:
+                        raise
+            return None
+        return wrapper
+    return decorator
+
+
+def safe_process_frame(func: Callable):
+    """
+    Decorator to safely process video frames with error handling
+    Catches and logs errors, returns None on failure
+    """
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        try:
+            return func(*args, **kwargs)
+        except PoseDetectionError as e:
+            logger.warning(f"Pose detection failed: {e.message}")
+            return None
+        except FrameError as e:
+            logger.error(f"Frame processing error: {e.message}")
+            return None
+        except Exception as e:
+            logger.error(f"Unexpected error in {func.__name__}: {str(e)}")
+            return None
+    return wrapper
+
+
+# Example usage and testing
+if __name__ == "__main__":
+    print("Error Handling Module for FITBOT Video Processing")
+    print("=" * 50)
+    
+    # Test error handler
+    error_handler = ErrorHandler(max_retries=3)
+    
+    # Simulate some errors
+    try:
+        raise FrameError("Test frame error")
+    except VideoProcessingError as e:
+        recoverable = error_handler.handle_error(e, "Test context")
+        print(f"Error recoverable: {recoverable}")
+    
+    # Test camera handler
+    camera_handler = CameraHandler(camera_index=0)
+    try:
+        cap = camera_handler.initialize_camera()
+        print("Camera initialized successfully")
+        
+        ret, frame = camera_handler.read_frame_safe()
+        if ret:
+            print(f"Frame read successfully: {frame.shape}")
+        
+        camera_handler.release()
+    except CameraError as e:
+        print(f"Camera error: {e.message}")
+    
+    print("=" * 50)
