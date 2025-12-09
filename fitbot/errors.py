@@ -72,3 +72,34 @@ class ErrorHandler:
         if self.enable_logging:
             error_msg = f"{context}: {str(error)}" if context else str(error)
             logger.error(error_msg)
+    
+    def handle_error(self, error: VideoProcessingError, context: str = "") -> bool:
+        """
+        Handle a video processing error
+        Returns True if error is recoverable, False otherwise
+        """
+        # Track error count
+        if error.error_type not in self.error_count:
+            self.error_count[error.error_type] = 0
+        self.error_count[error.error_type] += 1
+        self.consecutive_errors += 1
+        
+        # Log the error
+        self.log_error(error, context)
+        
+        # Check if we've exceeded consecutive error threshold
+        if self.consecutive_errors >= self.max_consecutive_errors:
+            logger.critical(f"Max consecutive errors ({self.max_consecutive_errors}) reached")
+            return False
+        
+        # Check if error is recoverable
+        if not error.recoverable:
+            logger.error(f"Unrecoverable error: {error.message}")
+            return False
+        
+        # Check if we've exceeded max retries for this error type
+        if self.error_count[error.error_type] > self.max_retries:
+            logger.error(f"Max retries exceeded for {error.error_type.value}")
+            return False
+        
+        return True
