@@ -103,3 +103,46 @@ class ErrorHandler:
             return False
         
         return True
+
+
+class CameraHandler:
+    """Handles camera initialization and recovery"""
+    
+    def __init__(self, camera_index: int = 0, width: int = 1280, height: int = 720):
+        self.camera_index = camera_index
+        self.width = width
+        self.height = height
+        self.cap = None
+        
+    def initialize_camera(self):
+        """
+        Initialize camera with error handling
+        Raises CameraError if camera cannot be opened
+        """
+        try:
+            self.cap = cv2.VideoCapture(self.camera_index)
+            
+            if not self.cap.isOpened():
+                raise CameraError(
+                    f"Cannot open camera {self.camera_index}",
+                    recoverable=False
+                )
+            
+            # Set camera properties
+            self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
+            self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
+            
+            # Verify camera is working by reading a test frame
+            ret, frame = self.cap.read()
+            if not ret or frame is None:
+                self.cap.release()
+                raise CameraError(
+                    f"Camera {self.camera_index} opened but cannot read frames",
+                    recoverable=False
+                )
+            
+            logger.info(f"Camera {self.camera_index} initialized successfully")
+            return self.cap
+            
+        except cv2.error as e:
+            raise CameraError(f"OpenCV error initializing camera: {str(e)}", recoverable=False)
