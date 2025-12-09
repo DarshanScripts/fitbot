@@ -244,7 +244,8 @@
         "y": 200,
         "wires": [
             [
-                "fitbot_mqtt_command"
+                "fitbot_mqtt_command",
+                "fitbot_squat_status_start"
             ]
         ]
     },
@@ -308,7 +309,28 @@
         "y": 380,
         "wires": [
             [
-                "fitbot_mqtt_command"
+                "fitbot_mqtt_command",
+                "fitbot_row_status_start"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_row_status_start",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Publish Row Start Status",
+        "func": "msg.payload = JSON.stringify({\n    status: 'started',\n    exercise: 'row'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1420,
+        "y": 420,
+        "wires": [
+            [
+                "fitbot_mqtt_status"
             ]
         ]
     },
@@ -329,6 +351,26 @@
         "x": 1690,
         "y": 280,
         "wires": []
+    },
+    {
+        "id": "fitbot_squat_status_start",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Publish Squat Start Status",
+        "func": "msg.payload = JSON.stringify({\n    status: 'started',\n    exercise: 'squat'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1430,
+        "y": 240,
+        "wires": [
+            [
+                "fitbot_mqtt_status"
+            ]
+        ]
     },
     {
         "id": "fitbot_squat_confirm",
@@ -681,7 +723,8 @@
         "wires": [
             [
                 "fitbot_session_summary",
-                "fitbot_thumbs_up"
+                "fitbot_thumbs_up",
+                "fitbot_squat_status_stop"
             ]
         ]
     },
@@ -695,6 +738,26 @@
         "y": 220,
         "wires": [
             []
+        ]
+    },
+    {
+        "id": "fitbot_squat_status_stop",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Publish Squat Stop Status",
+        "func": "msg.payload = JSON.stringify({\n    status: 'stopped',\n    exercise: 'squat'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3360,
+        "y": 260,
+        "wires": [
+            [
+                "fitbot_mqtt_status"
+            ]
         ]
     },
     {
@@ -1028,7 +1091,8 @@
         "wires": [
             [
                 "fitbot_session_summary",
-                "fitbot_nod"
+                "fitbot_nod",
+                "fitbot_row_status_stop"
             ]
         ]
     },
@@ -1042,6 +1106,26 @@
         "y": 420,
         "wires": [
             []
+        ]
+    },
+    {
+        "id": "fitbot_row_status_stop",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Publish Row Stop Status",
+        "func": "msg.payload = JSON.stringify({\n    status: 'stopped',\n    exercise: 'row'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3360,
+        "y": 460,
+        "wires": [
+            [
+                "fitbot_mqtt_status"
+            ]
         ]
     },
     {
@@ -1163,6 +1247,19 @@
         "broker": "mqtt_broker",
         "x": 4340,
         "y": 280,
+        "wires": []
+    },
+    {
+        "id": "fitbot_mqtt_status",
+        "type": "mqtt out",
+        "z": "fitbot_tab",
+        "name": "Send Exercise Status",
+        "topic": "fitbot/exercise_status",
+        "qos": "1",
+        "retain": "false",
+        "broker": "mqtt_broker",
+        "x": 1690,
+        "y": 320,
         "wires": []
     },
     {

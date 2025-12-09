@@ -57,6 +57,7 @@ class PoseEstimator:
         # Exercise tracking
         self.exercise_type = ExerciseType.NONE
         self.rep_count = 0
+        self.target_reps = 5  # Default target reps
         self.phase = ExercisePhase.NEUTRAL
         self.form_feedback = []
         self.is_active = False
@@ -109,7 +110,9 @@ class PoseEstimator:
         try:
             command = json.loads(msg.payload.decode())
             if command.get("action") == "start":
-                self.start_exercise(command.get("exercise", "squat"))
+                exercise = command.get("exercise", "squat")
+                target_reps = command.get("target_reps", 5)
+                self.start_exercise(exercise, target_reps)
             elif command.get("action") == "stop":
                 self.stop_exercise()
             elif command.get("action") == "reset":
@@ -117,17 +120,18 @@ class PoseEstimator:
         except json.JSONDecodeError:
             print(f"Invalid command received: {msg.payload}")
     
-    def start_exercise(self, exercise: str):
+    def start_exercise(self, exercise: str, target_reps: int = 5):
         """Start tracking an exercise"""
         self.exercise_type = ExerciseType(exercise.lower())
         self.rep_count = 0
+        self.target_reps = target_reps
         self.phase = ExercisePhase.NEUTRAL
         self.is_active = True
         self.current_rep_score = 100.0
         self.rep_scores = []
         self.session_average_score = 0.0
         self._publish_status("started", exercise)
-        print(f"Started tracking: {exercise}")
+        print(f"Started tracking: {exercise} (target: {target_reps} reps)")
     
     def stop_exercise(self):
         """Stop tracking"""
@@ -471,6 +475,8 @@ def main():
     parser.add_argument("--mqtt-port", type=int, default=1883, help="MQTT broker port")
     parser.add_argument("--exercise", type=str, default="squat", choices=["squat", "row"], 
                         help="Exercise to track")
+    parser.add_argument("--target-reps", type=int, default=5, 
+                        help="Target number of reps (default: 5)")
     args = parser.parse_args()
     
     # Initialize pose estimator
@@ -495,8 +501,8 @@ def main():
     print("  'q' - Quit")
     print("==============================\n")
     
-    # Start with specified exercise
-    estimator.start_exercise(args.exercise)
+    # Start with specified exercise and target reps
+    estimator.start_exercise(args.exercise, args.target_reps)
     
     try:
         while True:
