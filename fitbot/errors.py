@@ -146,3 +146,42 @@ class CameraHandler:
             
         except cv2.error as e:
             raise CameraError(f"OpenCV error initializing camera: {str(e)}", recoverable=False)
+    
+    def reconnect_camera(self) -> bool:
+        """
+        Attempt to reconnect to camera after disconnection
+        Returns True if successful, False otherwise
+        """
+        try:
+            if self.cap is not None:
+                self.cap.release()
+            
+            logger.info(f"Attempting to reconnect camera {self.camera_index}")
+            self.cap = self.initialize_camera()
+            return True
+            
+        except CameraError as e:
+            logger.error(f"Failed to reconnect camera: {e.message}")
+            return False
+    
+    def read_frame_safe(self):
+        """
+        Safely read a frame from camera with error handling
+        Returns (success, frame) tuple
+        """
+        if self.cap is None or not self.cap.isOpened():
+            raise CameraError("Camera not initialized or disconnected")
+        
+        try:
+            ret, frame = self.cap.read()
+            
+            if not ret:
+                raise FrameError("Failed to read frame from camera")
+            
+            if frame is None or frame.size == 0:
+                raise FrameError("Received empty frame from camera")
+            
+            return True, frame
+            
+        except cv2.error as e:
+            raise FrameError(f"OpenCV error reading frame: {str(e)}")
