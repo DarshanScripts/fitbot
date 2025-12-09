@@ -1391,11 +1391,204 @@
         ]
     },
     {
+        "id": "fitbot_mqtt_correction_in",
+        "type": "mqtt in",
+        "z": "fitbot_tab",
+        "name": "Receive Form Correction",
+        "topic": "fitbot/form_correction",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 640,
+        "wires": [
+            [
+                "fitbot_route_correction"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_route_correction",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Route Correction Type",
+        "func": "// Route correction to appropriate demonstration\nvar data = msg.payload;\n\nif (data && data.correction) {\n    var correction = data.correction;\n    var exercise = data.exercise;\n    \n    node.status({fill:'yellow', shape:'ring', text: correction});\n    \n    // Route based on correction type\n    switch(correction) {\n        case 'knee_alignment':\n            return [msg, null, null, null, null];\n        case 'squat_depth':\n            return [null, msg, null, null, null];\n        case 'back_posture':\n            return [null, null, msg, null, null];\n        case 'elbow_position':\n            return [null, null, null, msg, null];\n        case 'back_flatness':\n            return [null, null, null, null, msg];\n        default:\n            return null;\n    }\n}\n\nreturn null;",
+        "outputs": 5,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 640,
+        "wires": [
+            [
+                "fitbot_demo_knee"
+            ],
+            [
+                "fitbot_demo_depth"
+            ],
+            [
+                "fitbot_demo_back_posture"
+            ],
+            [
+                "fitbot_demo_elbow"
+            ],
+            [
+                "fitbot_demo_back_flat"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_demo_knee",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say Knee Correction",
+        "language": "English",
+        "text": "Let me show you proper knee alignment",
+        "isAnimated": false,
+        "x": 690,
+        "y": 620,
+        "wires": [
+            [
+                "fitbot_anim_knee"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_anim_knee",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Demo Knee Alignment",
+        "animation": "animations/Stand/Gestures/You_1",
+        "x": 930,
+        "y": 620,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fitbot_demo_depth",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say Depth Correction",
+        "language": "English",
+        "text": "Try to squat deeper, like this",
+        "isAnimated": false,
+        "x": 690,
+        "y": 660,
+        "wires": [
+            [
+                "fitbot_anim_depth"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_anim_depth",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Demo Squat Depth",
+        "animation": "animations/Stand/Gestures/Thinking_1",
+        "x": 920,
+        "y": 660,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fitbot_demo_back_posture",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say Back Posture",
+        "language": "English",
+        "text": "Keep your chest up and back straight",
+        "isAnimated": false,
+        "x": 690,
+        "y": 700,
+        "wires": [
+            [
+                "fitbot_anim_back_posture"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_anim_back_posture",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Demo Back Posture",
+        "animation": "animations/Stand/Gestures/Yes_1",
+        "x": 920,
+        "y": 700,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fitbot_demo_elbow",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say Elbow Correction",
+        "language": "English",
+        "text": "Keep your elbow close to your body",
+        "isAnimated": false,
+        "x": 690,
+        "y": 740,
+        "wires": [
+            [
+                "fitbot_anim_elbow"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_anim_elbow",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Demo Elbow Position",
+        "animation": "animations/Stand/Gestures/Explain_1",
+        "x": 930,
+        "y": 740,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fitbot_demo_back_flat",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say Back Flat",
+        "language": "English",
+        "text": "Keep your back flat and parallel to the ground",
+        "isAnimated": false,
+        "x": 680,
+        "y": 780,
+        "wires": [
+            [
+                "fitbot_anim_back_flat"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_anim_back_flat",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Demo Back Flatness",
+        "animation": "animations/Stand/Gestures/Explain_2",
+        "x": 920,
+        "y": 780,
+        "wires": [
+            []
+        ]
+    },
+    {
         "id": "fitbot_comment",
         "type": "comment",
         "z": "fitbot_tab",
         "name": "FITBOT - Unified Flow Instructions",
-        "info": "## FITBOT - Fitness Instructor Robot\n\n### How to use:\n1. Click Deploy to load the flow\n2. Click the Start node to begin the session\n3. Pepper will greet you and ask which exercise\n4. Say 'squats' or 'rows'\n5. Follow the coaching instructions\n6. Run pose_estimation.py on your computer for camera tracking\n\n### With Camera Tracking:\n1. Start Docker containers:\n   cd node-red-standalone\n   docker compose -f docker-compose_pepper.yml up -d\n\n2. Run pose estimation:\n   cd fitbot\n   source .venv/bin/activate\n   python pose_estimation.py --exercise squat\n\n3. The camera will detect reps and send to Node-RED via MQTT\n\n### Without Camera (Demo Mode):\n- Set use_camera to false in Initialize Session node\n- Flow will auto-count reps every 3 seconds\n\n### MQTT Topics:\n- fitbot/rep_count - Rep count from pose estimation\n- fitbot/form_feedback - Form correction feedback\n- fitbot/command - Commands to pose estimation",
+        "info": "## FITBOT - Fitness Instructor Robot\n\n### How to use:\n1. Click Deploy to load the flow\n2. Click the Start node to begin the session\n3. Pepper will greet you and ask which exercise\n4. Say 'squats' or 'rows'\n5. Follow the coaching instructions\n6. Run pose_estimation.py on your computer for camera tracking\n\n### With Camera Tracking:\n1. Start Docker containers:\n   cd node-red-standalone\n   docker compose -f docker-compose_pepper.yml up -d\n\n2. Run pose estimation:\n   cd fitbot\n   source .venv/bin/activate\n   python pose_estimation.py --exercise squat\n\n3. The camera will detect reps and send to Node-RED via MQTT\n\n### Without Camera (Demo Mode):\n- Set use_camera to false in Initialize Session node\n- Flow will auto-count reps every 3 seconds\n\n### MQTT Topics:\n- fitbot/rep_count - Rep count from pose estimation\n- fitbot/form_feedback - Form correction feedback\n- fitbot/form_correction - Form correction type triggers\n- fitbot/command - Commands to pose estimation",
         "x": 190,
         "y": 40,
         "wires": []
