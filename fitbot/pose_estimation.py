@@ -12,9 +12,11 @@ import paho.mqtt.client as mqtt
 import json
 import time
 import argparse
+from datetime import datetime
+from pathlib import Path
 from enum import Enum
 from dataclasses import dataclass, asdict
-from typing import Optional, Tuple, List
+from typing import Optional, Tuple, List, Dict
 
 # MQTT Configuration
 MQTT_BROKER = "172.30.36.139"  # Docker network IP for mosquitto
@@ -44,7 +46,8 @@ class RepData:
     timestamp: float
 
 class PoseEstimator:
-    def __init__(self, mqtt_broker: str = MQTT_BROKER, mqtt_port: int = MQTT_PORT):
+    def __init__(self, mqtt_broker: str = MQTT_BROKER, mqtt_port: int = MQTT_PORT, 
+                 history_file: str = "workout_history.json"):
         # MediaPipe setup
         self.mp_pose = mp.solutions.pose
         self.mp_draw = mp.solutions.drawing_utils
@@ -89,6 +92,11 @@ class PoseEstimator:
         self.filters = {}
         self.smooth_alpha = 0.3
         
+        # Workout history tracking
+        self.history_file = Path(history_file)
+        self.session_start_time = None
+        self.session_data = {}
+        
         # MQTT setup
         self.mqtt_client = mqtt.Client()
         self.mqtt_client.on_connect = self._on_mqtt_connect
@@ -130,14 +138,20 @@ class PoseEstimator:
         self.current_rep_score = 100.0
         self.rep_scores = []
         self.session_average_score = 0.0
+        self.session_start_time = time.time()
         self._publish_status("started", exercise)
         print(f"Started tracking: {exercise} (target: {target_reps} reps)")
     
     def stop_exercise(self):
         """Stop tracking"""
+        # Save session data before stopping
+        if self.is_active and self.session_start_time is not None:
+            self._save_workout_session()
+        
         self._publish_status("stopped", self.exercise_type.value)
         self.exercise_type = ExerciseType.NONE
         self.is_active = False
+        self.session_start_time = None
         print("Stopped tracking")
     
     def reset_count(self):
@@ -461,6 +475,49 @@ class PoseEstimator:
         except Exception as e:
             print(f"Error publishing status: {e}")
     
+    def _save_workout_session(self):
+        """Save workout session data to JSON history file"""
+        try:
+            session_end_time = time.time()
+            duration = session_end_time - self.session_start_time
+            
+            session_data = {
+                "timestamp": datetime.now().isoformat(),
+                "exercise": self.exercise_type.value,
+                "target_reps": self.target_reps,
+                "completed_reps": self.rep_count,
+                "duration_seconds": round(duration, 2),
+                "average_form_score": round(self.session_average_score, 1),
+                "rep_scores": [round(score, 1) for score in self.rep_scores],
+                "goal_achieved": self.rep_count >= self.target_reps
+            }
+            
+            # Load existing history
+            history = []
+            if self.history_file.exists():
+                try:
+                    with open(self.history_file, 'r') as f:
+                        history = json.load(f)
+                except json.JSONDecodeError:
+                    print("Warning: Could not read history file, creating new one")
+                    history = []
+            
+            # Append new session
+            history.append(session_data)
+            
+            # Save updated history
+            with open(self.history_file, 'w') as f:
+                json.dump(history, f, indent=2)
+            
+            print(f"Workout session saved to {self.history_file}")
+            print(f"  Exercise: {session_data['exercise']}")
+            print(f"  Reps: {session_data['completed_reps']}/{session_data['target_reps']}")
+            print(f"  Duration: {session_data['duration_seconds']}s")
+            print(f"  Avg Score: {session_data['average_form_score']}%")
+            
+        except Exception as e:
+            print(f"Error saving workout session: {e}")
+    
     def cleanup(self):
         """Cleanup resources"""
         self.pose.close()
@@ -477,10 +534,12 @@ def main():
                         help="Exercise to track")
     parser.add_argument("--target-reps", type=int, default=5, 
                         help="Target number of reps (default: 5)")
+    parser.add_argument("--history-file", type=str, default="workout_history.json",
+                        help="Path to workout history JSON file (default: workout_history.json)")
     args = parser.parse_args()
     
     # Initialize pose estimator
-    estimator = PoseEstimator(args.mqtt_broker, args.mqtt_port)
+    estimator = PoseEstimator(args.mqtt_broker, args.mqtt_port, args.history_file)
     
     # Open camera
     cap = cv2.VideoCapture(args.camera)
