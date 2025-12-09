@@ -185,3 +185,51 @@ class CameraHandler:
             
         except cv2.error as e:
             raise FrameError(f"OpenCV error reading frame: {str(e)}")
+    
+    def release(self):
+        """Release camera resources"""
+        if self.cap is not None:
+            self.cap.release()
+            logger.info(f"Camera {self.camera_index} released")
+
+
+class FrameValidator:
+    """Validates video frames before processing"""
+    
+    @staticmethod
+    def is_valid_frame(frame) -> bool:
+        """Check if frame is valid for processing"""
+        if frame is None:
+            logger.warning("Frame is None")
+            return False
+        
+        if not hasattr(frame, 'shape'):
+            logger.warning("Frame is not a valid image format")
+            return False
+        
+        if frame.size == 0:
+            logger.warning("Frame is empty")
+            return False
+        
+        # Check minimum dimensions
+        if frame.shape[0] < 100 or frame.shape[1] < 100:
+            logger.warning(f"Frame too small: {frame.shape}")
+            return False
+        
+        return True
+    
+    @staticmethod
+    def validate_landmarks(landmarks) -> bool:
+        """Validate pose landmarks are present and valid"""
+        if landmarks is None:
+            return False
+        
+        if not hasattr(landmarks, 'landmark'):
+            return False
+        
+        # Check if we have minimum required landmarks
+        if len(landmarks.landmark) < 33:  # MediaPipe has 33 pose landmarks
+            logger.warning("Insufficient landmarks detected")
+            return False
+        
+        return True
