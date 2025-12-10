@@ -1,6 +1,6 @@
 
-# include:
-#     - ./pepper-middleware/docker-compose.yml
+include:
+    - ./pepper-middleware/docker-compose.yml
 services:
     node-red:
         image: node-red
@@ -43,6 +43,6 @@ services:
             retries: 5
             start_period: 45s
 
-        # depends_on:
-        #     rest-server-pepper:
-        #         condition: service_healthy
+        depends_on:
+            rest-server-pepper:
+                condition: service_healthy
