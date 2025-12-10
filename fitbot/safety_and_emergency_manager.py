@@ -2,6 +2,7 @@
 """
 FITBOT Safety and Emergency Manager Module
 """
+import argparse
 import paho.mqtt.client as mqtt
 import json
 import time
@@ -9,6 +10,7 @@ import sys
 import os
 import signal
 import logging
+from threading import Thread
 from typing import Dict, Any, Optional
 
 logging.basicConfig(level=logging.INFO)
@@ -24,19 +26,34 @@ POSE_PID_FILE = os.getenv("POSE_PID_FILE", "/var/run/pose_estimation.pid")
 STRUGGLE_SCORE_THRESHOLD = float(os.getenv("STRUGGLE_SCORE_THRESHOLD", "30.0"))
 STRUGGLE_DURATION_SECONDS = float(os.getenv("STRUGGLE_DURATION_SECONDS", "1.5"))
 
+def simulate_producer(broker: str, port: int, topic: str, duration_s: float = 3.0):
+    client = mqtt.Client()
+    client.connect(broker, port, 60)
+    client.loop_start()
+    payloads = [
+        {"current_rep_score": 95.0, "timestamp": time.time()},
+        {"current_rep_score": 25.0, "timestamp": time.time()},
+        {"current_rep_score": 20.0, "timestamp": time.time()},
+        {"current_rep_score": 99.0, "timestamp": time.time()},
+    ]
+    for p in payloads:
+        p["timestamp"] = time.time()
+        client.publish(topic, json.dumps(p), qos=0)
+        time.sleep(duration_s / max(1, len(payloads)))
+    client.loop_stop()
+    client.disconnect()
+
 class SafetyManager:
     def __init__(self, mqtt_broker: str = MQTT_BROKER, mqtt_port: int = MQTT_PORT):
         self.emergency_stop_triggered = False
         self.struggle_start_time: Optional[float] = None
         self._reconnect_delay = 1
-
         self.metrics = {
             "messages_processed": 0,
             "pose_updates_processed": 0,
             "command_messages": 0,
             "emergency_halts": 0,
         }
-
         self.client = mqtt.Client()
         self.client.on_connect = self._on_connect
         self.client.on_disconnect = self._on_disconnect
@@ -49,6 +66,30 @@ class SafetyManager:
         except Exception as e:
             logging.error("FATAL: Could not connect to MQTT broker: %s", e)
             sys.exit(1)
+
+    def _stop_local_pose_process(self):
+        try:
+            if os.path.exists(POSE_PID_FILE):
+                with open(POSE_PID_FILE) as f:
+                    pid_str = f.read().strip()
+                pid = int(pid_str)
+                logging.info("Attempting to stop local pose process PID=%s", pid)
+                try:
+                    os.kill(pid, signal.SIGTERM)
+                    logging.info("Sent SIGTERM to PID %s", pid)
+                    time.sleep(0.5)
+                    try:
+                        os.kill(pid, 0)
+                        logging.warning("Process still running; sending SIGKILL to %s", pid)
+                        os.kill(pid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                except PermissionError:
+                    logging.warning("No permission to kill PID %s; skipping stop attempt", pid)
+        except FileNotFoundError:
+            logging.debug("No PID file found at %s", POSE_PID_FILE)
+        except Exception as e:
+            logging.warning("Failed to stop local pose process: %s", e)
 
     def _on_connect(self, client, userdata, flags, rc):
         logging.info("Connected with result code %s", rc)
@@ -108,30 +149,6 @@ class SafetyManager:
             logging.warning("Invalid current_rep_score value: %r - defaulting to 100.0", raw)
             return 100.0
 
-    def _stop_local_pose_process(self):
-        try:
-            if os.path.exists(POSE_PID_FILE):
-                with open(POSE_PID_FILE) as f:
-                    pid_str = f.read().strip()
-                pid = int(pid_str)
-                logging.info("Attempting to stop local pose process PID=%s", pid)
-                try:
-                    os.kill(pid, signal.SIGTERM)
-                    logging.info("Sent SIGTERM to PID %s", pid)
-                    time.sleep(0.5)
-                    try:
-                        os.kill(pid, 0)
-                        logging.warning("Process still running; sending SIGKILL to %s", pid)
-                        os.kill(pid, signal.SIGKILL)
-                    except OSError:
-                        pass
-                except PermissionError:
-                    logging.warning("No permission to kill PID %s; skipping stop attempt", pid)
-        except FileNotFoundError:
-            logging.debug("No PID file found at %s", POSE_PID_FILE)
-        except Exception as e:
-            logging.warning("Failed to stop local pose process: %s", e)
-
     def _check_load_safety(self, data: Dict[str, Any]):
         current_time = time.time()
         raw_score = data.get("current_rep_score", None)
@@ -169,7 +186,16 @@ class SafetyManager:
         logging.info("SafetyManager cleanup complete.")
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--simulate", action="store_true", help="Run a simulation producer to test halts")
+    args = parser.parse_args()
+
     manager = SafetyManager()
+    
+    if args.simulate:
+        t = Thread(target=simulate_producer, args=(MQTT_BROKER, MQTT_PORT, MQTT_TOPIC_POSE_STATUS))
+        t.start()
+
     try:
         while not manager.emergency_stop_triggered:
             time.sleep(1)
