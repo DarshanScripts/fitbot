@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #000;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        video {
+            max-width: 100%;
+            max-height: 100%;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+    <video id="videoPlayer" autoplay loop muted playsinline>
+        <source src="{{ video_url }}" type="video/mp4">
+        <source src="{{ video_url }}" type="video/webm">
+        <source src="{{ video_url }}" type="video/ogg">
+        Your browser does not support the video tag.
+    </video>
+    <script>
+        // Ensure video plays on load
+        document.addEventListener('DOMContentLoaded', function() {
+            var video = document.getElementById('videoPlayer');
+            video.play().catch(function(error) {
+                console.log('Video autoplay failed:', error);
+            });
+        });
+    </script>
+</body>
+</html>
