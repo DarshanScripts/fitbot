@@ -174,4 +174,36 @@ def main():
         manager.cleanup()
         
 if __name__ == "__main__":
-    main()
+    main()    #!/usr/bin/env python3
+    """
+    FITBOT Safety and Emergency Manager Module
+    ...
+    """
+    
+    import paho.mqtt.client as mqtt
+    import json
+    import time
+    import sys
+    import os
+    import signal
+    from typing import Dict, Any, Optional
+    
+    # ... (rest of file unchanged from v01)
+    # [Same content as v01 after the import line]
+    # Only the import line is changed to include Optional.    #!/usr/bin/env python3
+    """
+    FITBOT Safety and Emergency Manager Module
+    ...
+    """
+    
+    import paho.mqtt.client as mqtt
+    import json
+    import time
+    import sys
+    import os
+    import signal
+    from typing import Dict, Any, Optional
+    
+    # ... (rest of file unchanged from v01)
+    # [Same content as v01 after the import line]
+    # Only the import line is changed to include Optional.
