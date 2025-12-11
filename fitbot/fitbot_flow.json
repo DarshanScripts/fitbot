@@ -244,7 +244,8 @@
         "y": 200,
         "wires": [
             [
-                "fitbot_mqtt_command"
+                "fitbot_mqtt_command",
+                "fitbot_squat_status_start"
             ]
         ]
     },
@@ -308,7 +309,28 @@
         "y": 380,
         "wires": [
             [
-                "fitbot_mqtt_command"
+                "fitbot_mqtt_command",
+                "fitbot_row_status_start"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_row_status_start",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Publish Row Start Status",
+        "func": "msg.payload = JSON.stringify({\n    status: 'started',\n    exercise: 'row'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1420,
+        "y": 420,
+        "wires": [
+            [
+                "fitbot_mqtt_status"
             ]
         ]
     },
@@ -329,6 +351,26 @@
         "x": 1690,
         "y": 280,
         "wires": []
+    },
+    {
+        "id": "fitbot_squat_status_start",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Publish Squat Start Status",
+        "func": "msg.payload = JSON.stringify({\n    status: 'started',\n    exercise: 'squat'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1430,
+        "y": 240,
+        "wires": [
+            [
+                "fitbot_mqtt_status"
+            ]
+        ]
     },
     {
         "id": "fitbot_squat_confirm",
@@ -547,9 +589,44 @@
         "y": 80,
         "wires": [
             [
+                "fitbot_start_pose_msg_squat",
                 "fitbot_reset_squat_count"
             ]
         ]
+    },
+    {
+        "id": "fitbot_start_pose_msg_squat",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Prepare Start Command",
+        "func": "msg.payload = JSON.stringify({\n    command: 'start',\n    pepper_ip: 'salt.hcr-lab',\n    exercise: 'squat'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2680,
+        "y": 20,
+        "wires": [["fitbot_start_pose_viewer_squat"]]
+    },
+    {
+        "id": "fitbot_start_pose_viewer_squat",
+        "type": "mqtt out",
+        "z": "fitbot_tab",
+        "name": "Start Pose Viewer",
+        "topic": "fitbot/pose_viewer/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker",
+        "x": 2920,
+        "y": 20,
+        "wires": []
     },
     {
         "id": "fitbot_reset_squat_count",
@@ -681,9 +758,45 @@
         "wires": [
             [
                 "fitbot_session_summary",
-                "fitbot_thumbs_up"
+                "fitbot_thumbs_up",
+                "fitbot_squat_status_stop",
+                "fitbot_stop_pose_msg_squat"
             ]
         ]
+    },
+    {
+        "id": "fitbot_stop_pose_msg_squat",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Prepare Stop Command",
+        "func": "msg.payload = JSON.stringify({command: 'stop'});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3360,
+        "y": 300,
+        "wires": [["fitbot_stop_pose_viewer_squat"]]
+    },
+    {
+        "id": "fitbot_stop_pose_viewer_squat",
+        "type": "mqtt out",
+        "z": "fitbot_tab",
+        "name": "Stop Pose Viewer",
+        "topic": "fitbot/pose_viewer/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker",
+        "x": 3580,
+        "y": 300,
+        "wires": []
     },
     {
         "id": "fitbot_thumbs_up",
@@ -695,6 +808,26 @@
         "y": 220,
         "wires": [
             []
+        ]
+    },
+    {
+        "id": "fitbot_squat_status_stop",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Publish Squat Stop Status",
+        "func": "msg.payload = JSON.stringify({\n    status: 'stopped',\n    exercise: 'squat'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3360,
+        "y": 260,
+        "wires": [
+            [
+                "fitbot_mqtt_status"
+            ]
         ]
     },
     {
@@ -914,9 +1047,44 @@
         "y": 280,
         "wires": [
             [
+                "fitbot_start_pose_msg_row",
                 "fitbot_reset_row_count"
             ]
         ]
+    },
+    {
+        "id": "fitbot_start_pose_msg_row",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Prepare Start Command",
+        "func": "msg.payload = JSON.stringify({\n    command: 'start',\n    pepper_ip: 'salt.hcr-lab',\n    exercise: 'row'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2680,
+        "y": 220,
+        "wires": [["fitbot_start_pose_viewer_row"]]
+    },
+    {
+        "id": "fitbot_start_pose_viewer_row",
+        "type": "mqtt out",
+        "z": "fitbot_tab",
+        "name": "Start Pose Viewer",
+        "topic": "fitbot/pose_viewer/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker",
+        "x": 2920,
+        "y": 220,
+        "wires": []
     },
     {
         "id": "fitbot_reset_row_count",
@@ -1028,9 +1196,45 @@
         "wires": [
             [
                 "fitbot_session_summary",
-                "fitbot_nod"
+                "fitbot_nod",
+                "fitbot_row_status_stop",
+                "fitbot_stop_pose_msg_row"
             ]
         ]
+    },
+    {
+        "id": "fitbot_stop_pose_msg_row",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Prepare Stop Command",
+        "func": "msg.payload = JSON.stringify({command: 'stop'});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3360,
+        "y": 500,
+        "wires": [["fitbot_stop_pose_viewer_row"]]
+    },
+    {
+        "id": "fitbot_stop_pose_viewer_row",
+        "type": "mqtt out",
+        "z": "fitbot_tab",
+        "name": "Stop Pose Viewer",
+        "topic": "fitbot/pose_viewer/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker",
+        "x": 3580,
+        "y": 500,
+        "wires": []
     },
     {
         "id": "fitbot_nod",
@@ -1042,6 +1246,26 @@
         "y": 420,
         "wires": [
             []
+        ]
+    },
+    {
+        "id": "fitbot_row_status_stop",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Publish Row Stop Status",
+        "func": "msg.payload = JSON.stringify({\n    status: 'stopped',\n    exercise: 'row'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3360,
+        "y": 460,
+        "wires": [
+            [
+                "fitbot_mqtt_status"
+            ]
         ]
     },
     {
@@ -1163,6 +1387,19 @@
         "broker": "mqtt_broker",
         "x": 4340,
         "y": 280,
+        "wires": []
+    },
+    {
+        "id": "fitbot_mqtt_status",
+        "type": "mqtt out",
+        "z": "fitbot_tab",
+        "name": "Send Exercise Status",
+        "topic": "fitbot/exercise_status",
+        "qos": "1",
+        "retain": "false",
+        "broker": "mqtt_broker",
+        "x": 1690,
+        "y": 320,
         "wires": []
     },
     {
@@ -1294,11 +1531,204 @@
         ]
     },
     {
+        "id": "fitbot_mqtt_correction_in",
+        "type": "mqtt in",
+        "z": "fitbot_tab",
+        "name": "Receive Form Correction",
+        "topic": "fitbot/form_correction",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "mqtt_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 640,
+        "wires": [
+            [
+                "fitbot_route_correction"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_route_correction",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Route Correction Type",
+        "func": "// Route correction to appropriate demonstration\nvar data = msg.payload;\n\nif (data && data.correction) {\n    var correction = data.correction;\n    var exercise = data.exercise;\n    \n    node.status({fill:'yellow', shape:'ring', text: correction});\n    \n    // Route based on correction type\n    switch(correction) {\n        case 'knee_alignment':\n            return [msg, null, null, null, null];\n        case 'squat_depth':\n            return [null, msg, null, null, null];\n        case 'back_posture':\n            return [null, null, msg, null, null];\n        case 'elbow_position':\n            return [null, null, null, msg, null];\n        case 'back_flatness':\n            return [null, null, null, null, msg];\n        default:\n            return null;\n    }\n}\n\nreturn null;",
+        "outputs": 5,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 640,
+        "wires": [
+            [
+                "fitbot_demo_knee"
+            ],
+            [
+                "fitbot_demo_depth"
+            ],
+            [
+                "fitbot_demo_back_posture"
+            ],
+            [
+                "fitbot_demo_elbow"
+            ],
+            [
+                "fitbot_demo_back_flat"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_demo_knee",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say Knee Correction",
+        "language": "English",
+        "text": "Let me show you proper knee alignment",
+        "isAnimated": false,
+        "x": 690,
+        "y": 620,
+        "wires": [
+            [
+                "fitbot_anim_knee"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_anim_knee",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Demo Knee Alignment",
+        "animation": "animations/Stand/Gestures/You_1",
+        "x": 930,
+        "y": 620,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fitbot_demo_depth",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say Depth Correction",
+        "language": "English",
+        "text": "Try to squat deeper, like this",
+        "isAnimated": false,
+        "x": 690,
+        "y": 660,
+        "wires": [
+            [
+                "fitbot_anim_depth"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_anim_depth",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Demo Squat Depth",
+        "animation": "animations/Stand/Gestures/Thinking_1",
+        "x": 920,
+        "y": 660,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fitbot_demo_back_posture",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say Back Posture",
+        "language": "English",
+        "text": "Keep your chest up and back straight",
+        "isAnimated": false,
+        "x": 690,
+        "y": 700,
+        "wires": [
+            [
+                "fitbot_anim_back_posture"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_anim_back_posture",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Demo Back Posture",
+        "animation": "animations/Stand/Gestures/Yes_1",
+        "x": 920,
+        "y": 700,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fitbot_demo_elbow",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say Elbow Correction",
+        "language": "English",
+        "text": "Keep your elbow close to your body",
+        "isAnimated": false,
+        "x": 690,
+        "y": 740,
+        "wires": [
+            [
+                "fitbot_anim_elbow"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_anim_elbow",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Demo Elbow Position",
+        "animation": "animations/Stand/Gestures/Explain_1",
+        "x": 930,
+        "y": 740,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fitbot_demo_back_flat",
+        "type": "Say",
+        "z": "fitbot_tab",
+        "name": "Say Back Flat",
+        "language": "English",
+        "text": "Keep your back flat and parallel to the ground",
+        "isAnimated": false,
+        "x": 680,
+        "y": 780,
+        "wires": [
+            [
+                "fitbot_anim_back_flat"
+            ]
+        ]
+    },
+    {
+        "id": "fitbot_anim_back_flat",
+        "type": "Animation",
+        "z": "fitbot_tab",
+        "name": "Demo Back Flatness",
+        "animation": "animations/Stand/Gestures/Explain_2",
+        "x": 920,
+        "y": 780,
+        "wires": [
+            []
+        ]
+    },
+    {
         "id": "fitbot_comment",
         "type": "comment",
         "z": "fitbot_tab",
         "name": "FITBOT - Unified Flow Instructions",
-        "info": "## FITBOT - Fitness Instructor Robot\n\n### How to use:\n1. Click Deploy to load the flow\n2. Click the Start node to begin the session\n3. Pepper will greet you and ask which exercise\n4. Say 'squats' or 'rows'\n5. Follow the coaching instructions\n6. Run pose_estimation.py on your computer for camera tracking\n\n### With Camera Tracking:\n1. Start Docker containers:\n   cd node-red-standalone\n   docker compose -f docker-compose_pepper.yml up -d\n\n2. Run pose estimation:\n   cd fitbot\n   source .venv/bin/activate\n   python pose_estimation.py --exercise squat\n\n3. The camera will detect reps and send to Node-RED via MQTT\n\n### Without Camera (Demo Mode):\n- Set use_camera to false in Initialize Session node\n- Flow will auto-count reps every 3 seconds\n\n### MQTT Topics:\n- fitbot/rep_count - Rep count from pose estimation\n- fitbot/form_feedback - Form correction feedback\n- fitbot/command - Commands to pose estimation",
+        "info": "## FITBOT - Fitness Instructor Robot\n\n### How to use:\n1. Click Deploy to load the flow\n2. Click the Start node to begin the session\n3. Pepper will greet you and ask which exercise\n4. Say 'squats' or 'rows'\n5. Follow the coaching instructions\n6. Run pose_estimation.py on your computer for camera tracking\n\n### With Camera Tracking:\n1. Start Docker containers:\n   cd node-red-standalone\n   docker compose -f docker-compose_pepper.yml up -d\n\n2. Run pose estimation:\n   cd fitbot\n   source .venv/bin/activate\n   python pose_estimation.py --exercise squat\n\n3. The camera will detect reps and send to Node-RED via MQTT\n\n### Without Camera (Demo Mode):\n- Set use_camera to false in Initialize Session node\n- Flow will auto-count reps every 3 seconds\n\n### MQTT Topics:\n- fitbot/rep_count - Rep count from pose estimation\n- fitbot/form_feedback - Form correction feedback\n- fitbot/form_correction - Form correction type triggers\n- fitbot/command - Commands to pose estimation",
         "x": 190,
         "y": 40,
         "wires": []
