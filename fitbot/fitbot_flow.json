@@ -589,9 +589,44 @@
         "y": 80,
         "wires": [
             [
+                "fitbot_start_pose_msg_squat",
                 "fitbot_reset_squat_count"
             ]
         ]
+    },
+    {
+        "id": "fitbot_start_pose_msg_squat",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Prepare Start Command",
+        "func": "msg.payload = JSON.stringify({\n    command: 'start',\n    pepper_ip: 'salt.hcr-lab',\n    exercise: 'squat'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2680,
+        "y": 20,
+        "wires": [["fitbot_start_pose_viewer_squat"]]
+    },
+    {
+        "id": "fitbot_start_pose_viewer_squat",
+        "type": "mqtt out",
+        "z": "fitbot_tab",
+        "name": "Start Pose Viewer",
+        "topic": "fitbot/pose_viewer/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker",
+        "x": 2920,
+        "y": 20,
+        "wires": []
     },
     {
         "id": "fitbot_reset_squat_count",
@@ -724,9 +759,44 @@
             [
                 "fitbot_session_summary",
                 "fitbot_thumbs_up",
-                "fitbot_squat_status_stop"
+                "fitbot_squat_status_stop",
+                "fitbot_stop_pose_msg_squat"
             ]
         ]
+    },
+    {
+        "id": "fitbot_stop_pose_msg_squat",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Prepare Stop Command",
+        "func": "msg.payload = JSON.stringify({command: 'stop'});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3360,
+        "y": 300,
+        "wires": [["fitbot_stop_pose_viewer_squat"]]
+    },
+    {
+        "id": "fitbot_stop_pose_viewer_squat",
+        "type": "mqtt out",
+        "z": "fitbot_tab",
+        "name": "Stop Pose Viewer",
+        "topic": "fitbot/pose_viewer/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker",
+        "x": 3580,
+        "y": 300,
+        "wires": []
     },
     {
         "id": "fitbot_thumbs_up",
@@ -977,9 +1047,44 @@
         "y": 280,
         "wires": [
             [
+                "fitbot_start_pose_msg_row",
                 "fitbot_reset_row_count"
             ]
         ]
+    },
+    {
+        "id": "fitbot_start_pose_msg_row",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Prepare Start Command",
+        "func": "msg.payload = JSON.stringify({\n    command: 'start',\n    pepper_ip: 'salt.hcr-lab',\n    exercise: 'row'\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2680,
+        "y": 220,
+        "wires": [["fitbot_start_pose_viewer_row"]]
+    },
+    {
+        "id": "fitbot_start_pose_viewer_row",
+        "type": "mqtt out",
+        "z": "fitbot_tab",
+        "name": "Start Pose Viewer",
+        "topic": "fitbot/pose_viewer/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker",
+        "x": 2920,
+        "y": 220,
+        "wires": []
     },
     {
         "id": "fitbot_reset_row_count",
@@ -1092,9 +1197,44 @@
             [
                 "fitbot_session_summary",
                 "fitbot_nod",
-                "fitbot_row_status_stop"
+                "fitbot_row_status_stop",
+                "fitbot_stop_pose_msg_row"
             ]
         ]
+    },
+    {
+        "id": "fitbot_stop_pose_msg_row",
+        "type": "function",
+        "z": "fitbot_tab",
+        "name": "Prepare Stop Command",
+        "func": "msg.payload = JSON.stringify({command: 'stop'});\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3360,
+        "y": 500,
+        "wires": [["fitbot_stop_pose_viewer_row"]]
+    },
+    {
+        "id": "fitbot_stop_pose_viewer_row",
+        "type": "mqtt out",
+        "z": "fitbot_tab",
+        "name": "Stop Pose Viewer",
+        "topic": "fitbot/pose_viewer/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker",
+        "x": 3580,
+        "y": 500,
+        "wires": []
     },
     {
         "id": "fitbot_nod",

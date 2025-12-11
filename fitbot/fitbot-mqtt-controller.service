@@ -1,0 +1,16 @@
+[Unit]
+Description=FITBOT MQTT Pose Viewer Controller
+After=network.target
+
+[Service]
+Type=simple
+User=darshan
+WorkingDirectory=/home/darshan/Desktop/hmi-lab-scenario/fitbot
+ExecStart=/home/darshan/Desktop/hmi-lab-scenario/node-red-standalone/.venv/bin/python /home/darshan/Desktop/hmi-lab-scenario/fitbot/mqtt_pose_controller.py
+Restart=always
+RestartSec=10
+Environment="DISPLAY=:0"
+Environment="XAUTHORITY=/run/user/1000/gdm/Xauthority"
+
+[Install]
+WantedBy=multi-user.target
