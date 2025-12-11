@@ -30,14 +30,14 @@ POSE_SCRIPT = SCRIPT_DIR / "pose_estimation_pepper.py"
 # Global process handle
 viewer_process = None
 
-def start_viewer(pepper_ip="salt.hcr-lab"):
+def start_viewer(pepper_ip="salt.hcr-lab", exercise="squat"):
     """Start the pose estimation viewer"""
     global viewer_process
     
     # Kill any existing viewer
     stop_viewer()
     
-    print(f"Starting pose viewer with Pepper IP: {pepper_ip}")
+    print(f"Starting pose viewer with Pepper IP: {pepper_ip}, Exercise: {exercise}")
     
     # Start the viewer process
     env = os.environ.copy()
@@ -45,7 +45,7 @@ def start_viewer(pepper_ip="salt.hcr-lab"):
     
     try:
         viewer_process = subprocess.Popen(
-            [str(PYTHON_VENV), str(POSE_SCRIPT), "--pepper-ip", pepper_ip],
+            [str(PYTHON_VENV), str(POSE_SCRIPT), "--pepper-ip", pepper_ip, "--exercise", exercise],
             env=env,
             cwd=str(SCRIPT_DIR)
         )
@@ -101,13 +101,15 @@ def on_message(client, userdata, msg):
             data = json.loads(payload)
             command = data.get("command", payload)
             pepper_ip = data.get("pepper_ip", "salt.hcr-lab")
+            exercise = data.get("exercise", "squat")
         except json.JSONDecodeError:
             command = payload
             pepper_ip = "salt.hcr-lab"
+            exercise = "squat"
         
         # Execute command
         if command == "start":
-            start_viewer(pepper_ip)
+            start_viewer(pepper_ip, exercise)
         elif command == "stop":
             stop_viewer()
         else:

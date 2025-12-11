@@ -10,7 +10,15 @@ import qi
 import argparse
 import sys
 import mediapipe as mp
+import paho.mqtt.client as mqtt
+import json
+import time
 from enum import Enum
+
+# MQTT Configuration
+MQTT_BROKER = "172.30.36.139"
+MQTT_PORT = 1884
+MQTT_TOPIC_REP_COUNT = "fitbot/rep_count"
 
 class ExerciseType(Enum):
     SQUAT = "squat"
@@ -44,11 +52,26 @@ class PepperCameraViewer:
         self.last_phase = ExercisePhase.NEUTRAL
         self.is_active = True
         
+        # Rep counting debouncing
+        self.rep_cooldown = 0
+        self.rep_cooldown_frames = 15  # Minimum 15 frames (~1.5 seconds) between reps
+        self.in_down_position = False
+        self.in_up_position = False
+        
         # Thresholds
         self.squat_down_angle = 90
         self.squat_up_angle = 160
         self.row_contracted_angle = 45
         self.row_extended_angle = 150
+        
+        # MQTT setup
+        self.mqtt_client = mqtt.Client()
+        try:
+            self.mqtt_client.connect(MQTT_BROKER, MQTT_PORT, 60)
+            self.mqtt_client.loop_start()
+            print(f"Connected to MQTT broker at {MQTT_BROKER}:{MQTT_PORT}")
+        except Exception as e:
+            print(f"Warning: Could not connect to MQTT broker: {e}")
         
         print(f"Connecting to Pepper at {pepper_ip}:{pepper_port}...")
         
@@ -88,6 +111,18 @@ class PepperCameraViewer:
         """Extract landmark coordinates"""
         lm = landmarks.landmark[landmark_id]
         return np.array([lm.x, lm.y, lm.z])
+    
+    def publish_rep_count(self):
+        """Publish rep count to MQTT"""
+        try:
+            data = {
+                "exercise": self.exercise_type.value,
+                "rep_count": self.rep_count,
+                "timestamp": time.time()
+            }
+            self.mqtt_client.publish(MQTT_TOPIC_REP_COUNT, json.dumps(data))
+        except Exception as e:
+            print(f"Error publishing rep count: {e}")
     
     def analyze_squat(self, landmarks):
         """Analyze squat and return phase"""
@@ -171,10 +206,28 @@ class PepperCameraViewer:
                 else:
                     new_phase = ExercisePhase.NEUTRAL
                 
-                # Count reps
-                if self.last_phase == ExercisePhase.DOWN and new_phase == ExercisePhase.UP:
-                    self.rep_count += 1
-                    print(f"Rep {self.rep_count} completed!")
+                # Update phase tracking with clear state changes
+                if new_phase == ExercisePhase.DOWN:
+                    self.in_down_position = True
+                    self.in_up_position = False
+                elif new_phase == ExercisePhase.UP and self.in_down_position:
+                    self.in_up_position = True
+                
+                # Count rep only if we've completed full cycle and cooldown expired
+                if self.rep_cooldown <= 0:
+                    if self.in_down_position and self.in_up_position:
+                        self.rep_count += 1
+                        print(f"Rep {self.rep_count} completed!")
+                        self.publish_rep_count()
+                        
+                        # Reset state and start cooldown
+                        self.in_down_position = False
+                        self.in_up_position = False
+                        self.rep_cooldown = self.rep_cooldown_frames
+                
+                # Decrease cooldown
+                if self.rep_cooldown > 0:
+                    self.rep_cooldown -= 1
                 
                 self.last_phase = self.phase
                 self.phase = new_phase
@@ -233,17 +286,27 @@ class PepperCameraViewer:
                         self.exercise_type = ExerciseType.SQUAT
                         self.is_active = True
                         self.rep_count = 0
+                        self.in_down_position = False
+                        self.in_up_position = False
+                        self.rep_cooldown = 0
                         print("Started squat tracking")
                     elif key == ord('r'):
                         self.exercise_type = ExerciseType.ROW
                         self.is_active = True
                         self.rep_count = 0
+                        self.in_down_position = False
+                        self.in_up_position = False
+                        self.rep_cooldown = 0
                         print("Started row tracking")
                     elif key == ord('p'):
                         self.is_active = not self.is_active
                         print(f"Tracking {'resumed' if self.is_active else 'paused'}")
                     elif key == ord('c'):
                         self.rep_count = 0
+                        self.in_down_position = False
+                        self.in_up_position = False
+                        self.rep_cooldown = 0
+                        self.publish_rep_count()
                         print("Rep count reset")
                     elif key == ord('f'):
                         filename = f"pepper_frame_{frame_count}.jpg"
@@ -260,6 +323,14 @@ class PepperCameraViewer:
     def cleanup(self):
         """Cleanup camera subscription"""
         self.pose.close()
+        
+        # Stop MQTT
+        try:
+            self.mqtt_client.loop_stop()
+            self.mqtt_client.disconnect()
+        except:
+            pass
+        
         if self.camera_handle is not None:
             try:
                 self.video.unsubscribe(self.camera_handle)
@@ -275,9 +346,27 @@ def main():
                        help="Pepper robot IP address (default: salt.hcr-lab)")
     parser.add_argument("--pepper-port", type=int, default=9559,
                        help="Pepper NAOqi port (default: 9559)")
+    parser.add_argument("--exercise", type=str, default="squat",
+                       choices=["squat", "row"],
+                       help="Exercise type to track (default: squat)")
     args = parser.parse_args()
     
     viewer = PepperCameraViewer(args.pepper_ip, args.pepper_port)
+    
+    # Set exercise type from argument
+    if args.exercise == "squat":
+        viewer.exercise_type = ExerciseType.SQUAT
+    elif args.exercise == "row":
+        viewer.exercise_type = ExerciseType.ROW
+    
+    # Reset count and publish initial state
+    viewer.rep_count = 0
+    viewer.in_down_position = False
+    viewer.in_up_position = False
+    viewer.rep_cooldown = 0
+    viewer.publish_rep_count()
+    
+    print(f"Starting {args.exercise} tracking...")
     viewer.run()
 
 if __name__ == "__main__":
