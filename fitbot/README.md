@@ -1,6 +1,8 @@
-## Pose Detection System
+# FitBot Flow Diagram
+
+## Pose Detection System - How It Works
 ```mermaid
-flowchart TB
+flowchart LR
     CAM["Pepper Camera"] --> MP["MediaPipe Pose Detection"]
     
     MP --> ANGLE["Angle Calculation"]
@@ -15,5 +17,11 @@ flowchart TB
     
     COUNT --> OUTPUT["MQTT Publisher"]
     
-    OUTPUT --> FEEDBACK["Continue/Stop"]
+    OUTPUT --> FEEDBACK["Voice Feedback"]
 ```
+
+**Purpose**: Uses computer vision and AI to monitor user exercise form, track body movements, count repetitions automatically, and provide real-time audio feedback through the Pepper robot.
+
+---
+
+*Generated for FitBot demonstration and documentation purposes*
