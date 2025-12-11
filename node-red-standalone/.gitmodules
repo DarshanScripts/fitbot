@@ -1,0 +1,3 @@
+[submodule "pepper-middleware"]
+	path = pepper-middleware
+	url = https://github.com/Robotics-Empowerment-Designer/pepper-middleware.git
