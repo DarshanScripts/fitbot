@@ -1,6 +1,6 @@
 [
     {
-        "id": "fitbot_tab",
+        "id": "035eb477e67a07d2",
         "type": "tab",
         "label": "FITBOT - Fitness Coach",
         "disabled": false,
@@ -8,41 +8,26 @@
         "env": []
     },
     {
-        "id": "mqtt_broker",
-        "type": "mqtt-broker",
-        "name": "FITBOT MQTT",
-        "broker": "172.30.36.139",
-        "port": "1884",
-        "clientid": "nodered-fitbot",
-        "autoConnect": true,
-        "usetls": false,
-        "protocolVersion": "4",
-        "keepalive": "60",
-        "cleansession": true
-    },
-    {
-        "id": "fitbot_start",
+        "id": "fa8d20f025a8f533",
         "type": "Start",
-        "z": "fitbot_tab",
-        "name": "Start FITBOT",
+        "z": "035eb477e67a07d2",
         "loop": false,
         "x": 100,
         "y": 200,
         "wires": [
             [
-                "fitbot_init",
-                "fitbot_wave"
+                "f9aa791c57d2eb16",
+                "622763247d08fa6d"
             ]
         ]
     },
     {
-        "id": "fitbot_init",
+        "id": "f9aa791c57d2eb16",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Initialize Session",
         "func": "// Initialize FITBOT session variables\nflow.set('squat_reps', 0);\nflow.set('row_reps', 0);\nflow.set('current_exercise', 'none');\nflow.set('target_reps', 5);\nflow.set('last_rep', 0);\nflow.set('use_camera', true);\n\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -51,16 +36,15 @@
         "y": 200,
         "wires": [
             [
-                "fitbot_show_welcome",
-                "fitbot_greet"
+                "649e700579d7ced6",
+                "cc2922b745213c5f"
             ]
         ]
     },
     {
-        "id": "fitbot_wave",
+        "id": "622763247d08fa6d",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Wave Hello",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/Hey_3",
         "x": 290,
         "y": 280,
@@ -69,10 +53,9 @@
         ]
     },
     {
-        "id": "fitbot_show_welcome",
+        "id": "649e700579d7ced6",
         "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Show Welcome Screen",
+        "z": "035eb477e67a07d2",
         "url": "http://172.30.36.139:1880/static/images/fitbot_welcome.png",
         "x": 490,
         "y": 140,
@@ -81,10 +64,9 @@
         ]
     },
     {
-        "id": "fitbot_greet",
+        "id": "cc2922b745213c5f",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Greet User",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Hi there! I am FITBOT, your personal fitness coach. I will guide you through safe and effective exercises today.",
         "isAnimated": true,
@@ -92,75 +74,71 @@
         "y": 200,
         "wires": [
             [
-                "fitbot_ask_goal"
+                "a25e7e1e1cfab186"
             ]
         ]
     },
     {
-        "id": "fitbot_ask_goal",
+        "id": "a25e7e1e1cfab186",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Ask Exercise",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "What would you like to work on today? You can say squats or rows.",
         "isAnimated": true,
-        "x": 690,
+        "x": 650,
         "y": 200,
         "wires": [
             [
-                "fitbot_show_exercise_menu",
-                "fitbot_listen_goal",
-                "fitbot_you_gesture",
-                "fitbot_listening_gesture"
+                "f5c6a6df790a3ab5",
+                "a5f11f3d3f999b8a",
+                "45c5348cc7d8d455",
+                "a06e3e2a5865d7f8"
             ]
         ]
     },
     {
-        "id": "fitbot_show_exercise_menu",
+        "id": "f5c6a6df790a3ab5",
         "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Show Exercise Options",
+        "z": "035eb477e67a07d2",
         "url": "http://172.30.36.139:1880/static/images/exercise_menu.jpg",
-        "x": 930,
+        "x": 870,
         "y": 140,
         "wires": [
             []
         ]
     },
     {
-        "id": "fitbot_you_gesture",
+        "id": "45c5348cc7d8d455",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Point Gesture",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/You_1",
-        "x": 710,
-        "y": 280,
+        "x": 860,
+        "y": 320,
         "wires": [
             []
         ]
     },
     {
-        "id": "fitbot_listening_gesture",
+        "id": "a06e3e2a5865d7f8",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Listening Gesture",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/Thinking_1",
-        "x": 930,
+        "x": 860,
         "y": 260,
         "wires": [
             []
         ]
     },
     {
-        "id": "fitbot_listen_goal",
+        "id": "a5f11f3d3f999b8a",
         "type": "Wait for keyword",
-        "z": "fitbot_tab",
-        "name": "Listen for Exercise",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "threshold": "0.35",
         "keywords": [
             "Squats",
-            "Rows"
+            "Rows",
+            "Stop"
         ],
         "detectionFailedInquires": [
             "Sorry, I didn't catch that. Please say squats or rows.",
@@ -168,30 +146,35 @@
             "I didn't understand. Please say squats or rows clearly."
         ],
         "timeout": "30",
-        "outputs": 2,
-        "x": 930,
+        "outputs": 4,
+        "x": 890,
         "y": 200,
         "wires": [
             [
-                "fitbot_set_squat"
+                "679530b9b45ad7b6"
             ],
             [
-                "fitbot_set_row"
-            ]
+                "185a82bf56ae0b0a"
+            ],
+            [
+                "3df513677787f059"
+            ],
+            []
         ],
         "outputLabels": [
             "Squats",
-            "Rows"
+            "Rows",
+            "Stop",
+            "Timeout"
         ]
     },
     {
-        "id": "fitbot_set_squat",
+        "id": "679530b9b45ad7b6",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Set Squat Exercise",
         "func": "flow.set('current_exercise', 'squat');\nflow.set('squat_reps', 0);\nflow.set('last_rep', 0);\nmsg.exercise = 'squat';\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -200,42 +183,43 @@
         "y": 140,
         "wires": [
             [
-                "fitbot_squat_card",
-                "fitbot_squat_celebrate",
-                "fitbot_squat_confirm",
-                "fitbot_squat_show_tablet",
-                "fitbot_send_squat_cmd"
+                "bddf35d8716ea1bd",
+                "c8eb5e4151ae671e",
+                "4c6818548e5a7f1f",
+                "d43079036dd0f801",
+                "9e5324e280253c3c"
             ]
         ]
     },
     {
-        "id": "fitbot_squat_card",
+        "id": "bddf35d8716ea1bd",
         "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Show Squat Card",
+        "z": "035eb477e67a07d2",
         "url": "http://172.30.36.139:1880/static/images/squat_card.png",
-        "x": 1380,
-        "y": 60,
-        "wires": [[]]
+        "x": 1390,
+        "y": 20,
+        "wires": [
+            []
+        ]
     },
     {
-        "id": "fitbot_squat_celebrate",
+        "id": "c8eb5e4151ae671e",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Celebration",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/Enthusiastic_5",
         "x": 1380,
-        "y": 100,
-        "wires": [[]]
+        "y": 60,
+        "wires": [
+            []
+        ]
     },
     {
-        "id": "fitbot_send_squat_cmd",
+        "id": "9e5324e280253c3c",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Prepare Squat Command",
         "func": "msg.payload = JSON.stringify({\n    action: 'start',\n    exercise: 'squat',\n    target_reps: 5\n});\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -244,19 +228,18 @@
         "y": 200,
         "wires": [
             [
-                "fitbot_mqtt_command",
-                "fitbot_squat_status_start"
+                "25cf2eaf0388fd65",
+                "e2debf5054427c0b"
             ]
         ]
     },
     {
-        "id": "fitbot_set_row",
+        "id": "185a82bf56ae0b0a",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Set Row Exercise",
         "func": "flow.set('current_exercise', 'row');\nflow.set('row_reps', 0);\nflow.set('last_rep', 0);\nmsg.exercise = 'row';\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -265,79 +248,79 @@
         "y": 320,
         "wires": [
             [
-                "fitbot_row_card",
-                "fitbot_row_celebrate",
-                "fitbot_row_confirm",
-                "fitbot_row_show_tablet",
-                "fitbot_send_row_cmd"
+                "4d69e97f83b35bf8",
+                "fe4bbce464c591db",
+                "739d862799874c95",
+                "cc7180a439db5cfe",
+                "ae951297047e92a7"
             ]
         ]
     },
     {
-        "id": "fitbot_row_card",
+        "id": "4d69e97f83b35bf8",
         "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Show Row Card",
+        "z": "035eb477e67a07d2",
         "url": "http://172.30.36.139:1880/static/images/row_card.png",
-        "x": 1380,
+        "x": 1390,
         "y": 360,
-        "wires": [[]]
+        "wires": [
+            []
+        ]
     },
     {
-        "id": "fitbot_row_celebrate",
+        "id": "fe4bbce464c591db",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Celebration",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/Yes_1",
         "x": 1380,
         "y": 400,
-        "wires": [[]]
+        "wires": [
+            []
+        ]
     },
     {
-        "id": "fitbot_send_row_cmd",
+        "id": "ae951297047e92a7",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Prepare Row Command",
         "func": "msg.payload = JSON.stringify({\n    action: 'start',\n    exercise: 'row',\n    target_reps: 5\n});\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1420,
-        "y": 380,
+        "x": 1390,
+        "y": 460,
         "wires": [
             [
-                "fitbot_mqtt_command",
-                "fitbot_row_status_start"
+                "25cf2eaf0388fd65",
+                "9f8d7dc97121f30d"
             ]
         ]
     },
     {
-        "id": "fitbot_row_status_start",
+        "id": "9f8d7dc97121f30d",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Publish Row Start Status",
         "func": "msg.payload = JSON.stringify({\n    status: 'started',\n    exercise: 'row'\n});\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1420,
-        "y": 420,
+        "x": 1650,
+        "y": 460,
         "wires": [
             [
-                "fitbot_mqtt_status"
+                "e767e92d7e5ae749"
             ]
         ]
     },
     {
-        "id": "fitbot_mqtt_command",
+        "id": "25cf2eaf0388fd65",
         "type": "mqtt out",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Send to Pose Estimation",
         "topic": "fitbot/command",
         "qos": "1",
@@ -348,18 +331,17 @@
         "correl": "",
         "expiry": "",
         "broker": "mqtt_broker",
-        "x": 1690,
-        "y": 280,
+        "x": 1630,
+        "y": 400,
         "wires": []
     },
     {
-        "id": "fitbot_squat_status_start",
+        "id": "e2debf5054427c0b",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Publish Squat Start Status",
         "func": "msg.payload = JSON.stringify({\n    status: 'started',\n    exercise: 'squat'\n});\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -368,30 +350,29 @@
         "y": 240,
         "wires": [
             [
-                "fitbot_mqtt_status"
+                "e767e92d7e5ae749"
             ]
         ]
     },
     {
-        "id": "fitbot_squat_confirm",
+        "id": "4c6818548e5a7f1f",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Confirm Squats",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Great choice! Body weight squats are excellent for building leg strength. I am putting a visual guide on my tablet while I show you the steps.",
         "isAnimated": true,
-        "x": 1420,
-        "y": 80,
+        "x": 1370,
+        "y": 100,
         "wires": [
             [
-                "fitbot_squat_demo_explain"
+                "66969b874496b83f"
             ]
         ]
     },
     {
-        "id": "fitbot_squat_show_tablet",
+        "id": "d43079036dd0f801",
         "type": "Show video",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Show Squat Demo",
         "url": "http://172.30.36.139:1880/static/videos/squat_demo.mp4",
         "x": 1420,
@@ -401,219 +382,274 @@
         ]
     },
     {
-        "id": "fitbot_squat_demo_explain",
+        "id": "66969b874496b83f",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Explain Squat Form",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Here is the squat checklist: feet shoulder width, toes slightly out. Chest up, back neutral. Sit back like a chair, knees track over toes. Lower until hips drop below your knees, then drive up.",
         "isAnimated": true,
-        "x": 1700,
-        "y": 80,
+        "x": 1610,
+        "y": 100,
         "wires": [
             [
-                "fitbot_squat_ready_ask",
-                "fitbot_squat_show_card",
-                "fitbot_squat_point_tablet"
+                "4686b414c1116dcf",
+                "f8c24a2d6ca5b881",
+                "665eed44efb1b5c3"
             ]
         ]
     },
     {
-        "id": "fitbot_squat_ready_ask",
+        "id": "4686b414c1116dcf",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Ask if Ready",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Are you ready to start your set? I will count your reps and give you feedback. Say ready when you want to begin.",
         "isAnimated": true,
-        "x": 1960,
+        "x": 1750,
         "y": 80,
         "wires": [
             [
-                "fitbot_squat_wait_ready"
+                "e5892df8b9234448"
             ]
         ]
     },
     {
-        "id": "fitbot_squat_wait_ready",
+        "id": "e5892df8b9234448",
         "type": "Wait for keyword",
-        "z": "fitbot_tab",
-        "name": "Wait for Ready",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "threshold": "0.35",
         "keywords": [
             "Ready",
             "Yes",
             "Start",
-            "Go"
+            "Go",
+            "Stop"
         ],
         "detectionFailedInquires": [
             "Just say ready when you want to start.",
             "Take your time. Say ready when you are prepared."
         ],
         "timeout": "60",
-        "outputs": 1,
-        "x": 2200,
+        "outputs": 6,
+        "x": 1990,
         "y": 80,
         "wires": [
             [
-                "fitbot_squat_countdown_3"
+                "34722016fd7c7818"
+            ],
+            [
+                "34722016fd7c7818"
+            ],
+            [
+                "34722016fd7c7818"
+            ],
+            [
+                "34722016fd7c7818"
+            ],
+            [
+                "3df513677787f059"
+            ],
+            []
+        ],
+        "outputLabels": [
+            "Ready",
+            "Yes",
+            "Start",
+            "Go",
+            "Stop",
+            "Timeout"
+        ]
+    },
+    {
+        "id": "34722016fd7c7818",
+        "type": "Show image",
+        "z": "035eb477e67a07d2",
+        "url": "http://172.30.36.139:1880/static/images/countdown_3.png",
+        "x": 2190,
+        "y": 20,
+        "wires": [
+            [
+                "7ecd1cb516d1e2a6"
             ]
         ]
     },
     {
-        "id": "fitbot_squat_countdown_3",
-        "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Countdown 3",
-        "url": "http://172.30.36.139:1880/static/images/countdown_3.png",
-        "x": 2360,
-        "y": 20,
-        "wires": [["fitbot_squat_say_3"]]
-    },
-    {
-        "id": "fitbot_squat_say_3",
+        "id": "7ecd1cb516d1e2a6",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say 3",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "3",
         "isAnimated": false,
-        "x": 2360,
-        "y": 60,
-        "wires": [["fitbot_squat_wait_1"]]
-    },
-    {
-        "id": "fitbot_squat_wait_1",
-        "type": "Wait time",
-        "z": "fitbot_tab",
-        "name": "Wait 1s",
-        "time": "1",
-        "x": 2500,
+        "x": 2350,
         "y": 20,
-        "wires": [["fitbot_squat_countdown_2"]]
-    },
-    {
-        "id": "fitbot_squat_countdown_2",
-        "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Countdown 2",
-        "url": "http://172.30.36.139:1880/static/images/countdown_2.png",
-        "x": 2640,
-        "y": 20,
-        "wires": [["fitbot_squat_say_2"]]
-    },
-    {
-        "id": "fitbot_squat_say_2",
-        "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say 2",
-        "language": "English",
-        "text": "2",
-        "isAnimated": false,
-        "x": 2640,
-        "y": 60,
-        "wires": [["fitbot_squat_wait_2"]]
-    },
-    {
-        "id": "fitbot_squat_wait_2",
-        "type": "Wait time",
-        "z": "fitbot_tab",
-        "name": "Wait 1s",
-        "time": "1",
-        "x": 2780,
-        "y": 20,
-        "wires": [["fitbot_squat_countdown_1"]]
-    },
-    {
-        "id": "fitbot_squat_countdown_1",
-        "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Countdown 1",
-        "url": "http://172.30.36.139:1880/static/images/countdown_1.png",
-        "x": 2920,
-        "y": 20,
-        "wires": [["fitbot_squat_say_1"]]
-    },
-    {
-        "id": "fitbot_squat_say_1",
-        "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say 1",
-        "language": "English",
-        "text": "1",
-        "isAnimated": false,
-        "x": 2920,
-        "y": 60,
-        "wires": [["fitbot_squat_wait_3"]]
-    },
-    {
-        "id": "fitbot_squat_wait_3",
-        "type": "Wait time",
-        "z": "fitbot_tab",
-        "name": "Wait 1s",
-        "time": "1",
-        "x": 3060,
-        "y": 20,
-        "wires": [["fitbot_squat_countdown_go"]]
-    },
-    {
-        "id": "fitbot_squat_countdown_go",
-        "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Countdown GO",
-        "url": "http://172.30.36.139:1880/static/images/countdown_go.png",
-        "x": 3200,
-        "y": 20,
-        "wires": [["fitbot_squat_show_exercise_video"]]
-    },
-    {
-        "id": "fitbot_squat_show_exercise_video",
-        "type": "Show video",
-        "z": "fitbot_tab",
-        "name": "Loop Squat Demo",
-        "url": "http://172.30.36.139:1880/static/videos/squat_demo.mp4",
-        "x": 3360,
-        "y": 20,
-        "wires": [["fitbot_squat_start_coaching"]]
-    },
-    {
-        "id": "fitbot_squat_start_coaching",
-        "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Start Coaching",
-        "language": "English",
-        "text": "Perfect! Let's do 5 reps. Remember to breathe. Inhale as you go down, exhale as you push up. Starting now!",
-        "isAnimated": true,
-        "x": 2440,
-        "y": 80,
         "wires": [
             [
-                "fitbot_start_pose_msg_squat",
-                "fitbot_reset_squat_count"
+                "438dc62543c82bb4"
             ]
         ]
     },
     {
-        "id": "fitbot_start_pose_msg_squat",
+        "id": "438dc62543c82bb4",
+        "type": "Wait time",
+        "z": "035eb477e67a07d2",
+        "time": "1",
+        "x": 2500,
+        "y": 20,
+        "wires": [
+            [
+                "5b84182e1855f361"
+            ]
+        ]
+    },
+    {
+        "id": "5b84182e1855f361",
+        "type": "Show image",
+        "z": "035eb477e67a07d2",
+        "url": "http://172.30.36.139:1880/static/images/countdown_2.png",
+        "x": 2650,
+        "y": 20,
+        "wires": [
+            [
+                "892362789281946b"
+            ]
+        ]
+    },
+    {
+        "id": "892362789281946b",
+        "type": "Say",
+        "z": "035eb477e67a07d2",
+        "language": "English",
+        "text": "2",
+        "isAnimated": false,
+        "x": 2730,
+        "y": 60,
+        "wires": [
+            [
+                "bc474fd052862f84"
+            ]
+        ]
+    },
+    {
+        "id": "bc474fd052862f84",
+        "type": "Wait time",
+        "z": "035eb477e67a07d2",
+        "time": "1",
+        "x": 2780,
+        "y": 20,
+        "wires": [
+            [
+                "faef17ec97676f49"
+            ]
+        ]
+    },
+    {
+        "id": "faef17ec97676f49",
+        "type": "Show image",
+        "z": "035eb477e67a07d2",
+        "url": "http://172.30.36.139:1880/static/images/countdown_1.png",
+        "x": 2920,
+        "y": 20,
+        "wires": [
+            [
+                "cbcde6abcb92225d"
+            ]
+        ]
+    },
+    {
+        "id": "cbcde6abcb92225d",
+        "type": "Say",
+        "z": "035eb477e67a07d2",
+        "language": "English",
+        "text": "1",
+        "isAnimated": false,
+        "x": 3010,
+        "y": 60,
+        "wires": [
+            [
+                "a983aee56a8bc1d0"
+            ]
+        ]
+    },
+    {
+        "id": "a983aee56a8bc1d0",
+        "type": "Wait time",
+        "z": "035eb477e67a07d2",
+        "time": "1",
+        "x": 3100,
+        "y": 20,
+        "wires": [
+            [
+                "455c5e234d673509"
+            ]
+        ]
+    },
+    {
+        "id": "455c5e234d673509",
+        "type": "Show image",
+        "z": "035eb477e67a07d2",
+        "url": "http://172.30.36.139:1880/static/images/countdown_go.png",
+        "x": 3250,
+        "y": 20,
+        "wires": [
+            [
+                "fd21c5ccee5963ba"
+            ]
+        ]
+    },
+    {
+        "id": "fd21c5ccee5963ba",
+        "type": "Show video",
+        "z": "035eb477e67a07d2",
+        "name": "Loop Squat Demo",
+        "url": "http://172.30.36.139:1880/static/videos/squat_demo.mp4",
+        "x": 3440,
+        "y": 20,
+        "wires": [
+            [
+                "089a583f10a828e8"
+            ]
+        ]
+    },
+    {
+        "id": "089a583f10a828e8",
+        "type": "Say",
+        "z": "035eb477e67a07d2",
+        "language": "English",
+        "text": "Perfect! Let's do 5 reps. Remember to breathe. Inhale as you go down, exhale as you push up. Starting now!",
+        "isAnimated": true,
+        "x": 2450,
+        "y": 100,
+        "wires": [
+            [
+                "5cf56dd8538ddda2",
+                "ad2b37c5e2047f8a"
+            ]
+        ]
+    },
+    {
+        "id": "5cf56dd8538ddda2",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Prepare Start Command",
         "func": "msg.payload = JSON.stringify({\n    command: 'start',\n    pepper_ip: 'salt.hcr-lab',\n    exercise: 'squat'\n});\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 2680,
-        "y": 20,
-        "wires": [["fitbot_start_pose_viewer_squat"]]
+        "x": 2650,
+        "y": 100,
+        "wires": [
+            [
+                "a1034d139999782c"
+            ]
+        ]
     },
     {
-        "id": "fitbot_start_pose_viewer_squat",
+        "id": "a1034d139999782c",
         "type": "mqtt out",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Start Pose Viewer",
         "topic": "fitbot/pose_viewer/command",
         "qos": "0",
@@ -624,38 +660,31 @@
         "correl": "",
         "expiry": "",
         "broker": "mqtt_broker",
-        "x": 2920,
-        "y": 20,
+        "x": 2910,
+        "y": 100,
         "wires": []
     },
     {
-        "id": "fitbot_reset_squat_count",
+        "id": "ad2b37c5e2047f8a",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Reset Squat Count",
         "func": "flow.set('squat_reps', 0);\nflow.set('last_rep', 0);\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 2680,
-        "y": 80,
+        "x": 2630,
+        "y": 140,
         "wires": [
             []
         ]
     },
-
-
-
-
-
     {
-        "id": "fitbot_squat_complete",
+        "id": "ee601af5311ff2bd",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Squat Complete",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Fantastic job! You completed 5 squats! Your form looked great. Take a moment to rest and stretch your legs.",
         "isAnimated": true,
@@ -663,33 +692,34 @@
         "y": 160,
         "wires": [
             [
-                "fitbot_session_summary",
-                "fitbot_thumbs_up",
-                "fitbot_squat_status_stop",
-                "fitbot_stop_pose_msg_squat"
+                "b2d1d3696efc7dec",
+                "b6bb4651e4370178",
+                "3501c38072dbf5ac",
+                "8d55fe64987d1cbe"
             ]
         ]
     },
     {
-        "id": "fitbot_stop_pose_msg_squat",
+        "id": "aa914d61e32fb8b7",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Prepare Stop Command",
         "func": "msg.payload = JSON.stringify({command: 'stop'});\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
         "x": 3360,
         "y": 300,
-        "wires": [["fitbot_stop_pose_viewer_squat"]]
+        "wires": [
+            []
+        ]
     },
     {
-        "id": "fitbot_stop_pose_viewer_squat",
+        "id": "b77cf55e7c6c287e",
         "type": "mqtt out",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Stop Pose Viewer",
         "topic": "fitbot/pose_viewer/command",
         "qos": "0",
@@ -705,57 +735,54 @@
         "wires": []
     },
     {
-        "id": "fitbot_thumbs_up",
+        "id": "b6bb4651e4370178",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Happy Animation",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Emotions/Positive/Happy_4",
-        "x": 3360,
-        "y": 220,
+        "x": 3260,
+        "y": 140,
         "wires": [
             []
         ]
     },
     {
-        "id": "fitbot_squat_status_stop",
+        "id": "3501c38072dbf5ac",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Publish Squat Stop Status",
         "func": "msg.payload = JSON.stringify({\n    status: 'stopped',\n    exercise: 'squat'\n});\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 3360,
+        "x": 3350,
         "y": 260,
         "wires": [
             [
-                "fitbot_mqtt_status"
+                "e767e92d7e5ae749"
             ]
         ]
     },
     {
-        "id": "fitbot_row_confirm",
+        "id": "739d862799874c95",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Confirm Rows",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Excellent! Dumbbell rows are great for your back muscles. I am bringing up a visual guide on my tablet while I show the steps.",
         "isAnimated": true,
-        "x": 1420,
+        "x": 1370,
         "y": 280,
         "wires": [
             [
-                "fitbot_row_demo_explain"
+                "576abd501e80ac16"
             ]
         ]
     },
     {
-        "id": "fitbot_row_show_tablet",
+        "id": "cc7180a439db5cfe",
         "type": "Show video",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Show Row Demo",
         "url": "http://172.30.36.139:1880/static/videos/row_demo.mp4",
         "x": 1420,
@@ -765,219 +792,274 @@
         ]
     },
     {
-        "id": "fitbot_row_demo_explain",
+        "id": "576abd501e80ac16",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Explain Row Form",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Row checklist: hinge at your hips with a long spine. Brace your core, eyes forward. Pull your elbow close to your ribs, pause and squeeze, then lower with control.",
         "isAnimated": true,
-        "x": 1700,
+        "x": 1530,
         "y": 280,
         "wires": [
             [
-                "fitbot_row_ready_ask",
-                "fitbot_row_show_card",
-                "fitbot_row_point_tablet"
+                "543b9aca6ebbe011",
+                "6cfab24f6839f61b",
+                "f5e88af3d71af23a"
             ]
         ]
     },
     {
-        "id": "fitbot_row_ready_ask",
+        "id": "543b9aca6ebbe011",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Ask if Ready",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Are you ready? I will watch your form and count your reps. Say ready when you want to begin.",
         "isAnimated": true,
-        "x": 1960,
+        "x": 1730,
         "y": 280,
         "wires": [
             [
-                "fitbot_row_wait_ready"
+                "141e457c22b77df7"
             ]
         ]
     },
     {
-        "id": "fitbot_row_wait_ready",
+        "id": "141e457c22b77df7",
         "type": "Wait for keyword",
-        "z": "fitbot_tab",
-        "name": "Wait for Ready",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "threshold": "0.35",
         "keywords": [
             "Ready",
             "Yes",
             "Start",
-            "Go"
+            "Go",
+            "Stop"
         ],
         "detectionFailedInquires": [
             "Just say ready when you want to start.",
             "Take your time. Say ready when you are prepared."
         ],
         "timeout": "60",
-        "outputs": 1,
-        "x": 2200,
+        "outputs": 6,
+        "x": 1990,
         "y": 280,
         "wires": [
             [
-                "fitbot_row_countdown_3"
+                "0180872803448429"
+            ],
+            [
+                "0180872803448429"
+            ],
+            [
+                "0180872803448429"
+            ],
+            [
+                "0180872803448429"
+            ],
+            [
+                "3df513677787f059"
+            ],
+            []
+        ],
+        "outputLabels": [
+            "Ready",
+            "Yes",
+            "Start",
+            "Go",
+            "Stop",
+            "Timeout"
+        ]
+    },
+    {
+        "id": "0180872803448429",
+        "type": "Show image",
+        "z": "035eb477e67a07d2",
+        "url": "http://172.30.36.139:1880/static/images/countdown_3.png",
+        "x": 2190,
+        "y": 220,
+        "wires": [
+            [
+                "2862e5b0a42ef6b3"
             ]
         ]
     },
     {
-        "id": "fitbot_row_countdown_3",
-        "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Countdown 3",
-        "url": "http://172.30.36.139:1880/static/images/countdown_3.png",
-        "x": 2360,
-        "y": 220,
-        "wires": [["fitbot_row_say_3"]]
-    },
-    {
-        "id": "fitbot_row_say_3",
+        "id": "2862e5b0a42ef6b3",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say 3",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "3",
         "isAnimated": false,
-        "x": 2360,
-        "y": 260,
-        "wires": [["fitbot_row_wait_1"]]
+        "x": 2350,
+        "y": 220,
+        "wires": [
+            [
+                "3293d8b3a8eee106"
+            ]
+        ]
     },
     {
-        "id": "fitbot_row_wait_1",
+        "id": "3293d8b3a8eee106",
         "type": "Wait time",
-        "z": "fitbot_tab",
-        "name": "Wait 1s",
+        "z": "035eb477e67a07d2",
         "time": "1",
         "x": 2500,
         "y": 220,
-        "wires": [["fitbot_row_countdown_2"]]
+        "wires": [
+            [
+                "ea3b977e39ec1142"
+            ]
+        ]
     },
     {
-        "id": "fitbot_row_countdown_2",
+        "id": "ea3b977e39ec1142",
         "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Countdown 2",
+        "z": "035eb477e67a07d2",
         "url": "http://172.30.36.139:1880/static/images/countdown_2.png",
-        "x": 2640,
+        "x": 2650,
         "y": 220,
-        "wires": [["fitbot_row_say_2"]]
+        "wires": [
+            [
+                "52ebe9363df27f90"
+            ]
+        ]
     },
     {
-        "id": "fitbot_row_say_2",
+        "id": "52ebe9363df27f90",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say 2",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "2",
         "isAnimated": false,
-        "x": 2640,
+        "x": 2750,
         "y": 260,
-        "wires": [["fitbot_row_wait_2"]]
+        "wires": [
+            [
+                "1b338bd751f638be"
+            ]
+        ]
     },
     {
-        "id": "fitbot_row_wait_2",
+        "id": "1b338bd751f638be",
         "type": "Wait time",
-        "z": "fitbot_tab",
-        "name": "Wait 1s",
+        "z": "035eb477e67a07d2",
         "time": "1",
-        "x": 2780,
+        "x": 2840,
         "y": 220,
-        "wires": [["fitbot_row_countdown_1"]]
+        "wires": [
+            [
+                "4ecc80b70b7591e3"
+            ]
+        ]
     },
     {
-        "id": "fitbot_row_countdown_1",
+        "id": "4ecc80b70b7591e3",
         "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Countdown 1",
+        "z": "035eb477e67a07d2",
         "url": "http://172.30.36.139:1880/static/images/countdown_1.png",
-        "x": 2920,
+        "x": 2990,
         "y": 220,
-        "wires": [["fitbot_row_say_1"]]
+        "wires": [
+            [
+                "42b7de78e4160343"
+            ]
+        ]
     },
     {
-        "id": "fitbot_row_say_1",
+        "id": "42b7de78e4160343",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say 1",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "1",
         "isAnimated": false,
         "x": 2920,
         "y": 260,
-        "wires": [["fitbot_row_wait_3"]]
-    },
-    {
-        "id": "fitbot_row_wait_3",
-        "type": "Wait time",
-        "z": "fitbot_tab",
-        "name": "Wait 1s",
-        "time": "1",
-        "x": 3060,
-        "y": 220,
-        "wires": [["fitbot_row_countdown_go"]]
-    },
-    {
-        "id": "fitbot_row_countdown_go",
-        "type": "Show image",
-        "z": "fitbot_tab",
-        "name": "Countdown GO",
-        "url": "http://172.30.36.139:1880/static/images/countdown_go.png",
-        "x": 3200,
-        "y": 220,
-        "wires": [["fitbot_row_show_exercise_video"]]
-    },
-    {
-        "id": "fitbot_row_show_exercise_video",
-        "type": "Show video",
-        "z": "fitbot_tab",
-        "name": "Loop Row Demo",
-        "url": "http://172.30.36.139:1880/static/videos/row_demo.mp4",
-        "x": 3360,
-        "y": 220,
-        "wires": [["fitbot_row_start_coaching"]]
-    },
-    {
-        "id": "fitbot_row_start_coaching",
-        "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Start Coaching",
-        "language": "English",
-        "text": "Great! Let's do 5 reps on each side. Keep your core tight and control the movement. Starting now!",
-        "isAnimated": true,
-        "x": 2440,
-        "y": 280,
         "wires": [
             [
-                "fitbot_start_pose_msg_row",
-                "fitbot_reset_row_count"
+                "03d8ba97cdb0a872"
             ]
         ]
     },
     {
-        "id": "fitbot_start_pose_msg_row",
+        "id": "03d8ba97cdb0a872",
+        "type": "Wait time",
+        "z": "035eb477e67a07d2",
+        "time": "1",
+        "x": 3100,
+        "y": 260,
+        "wires": [
+            [
+                "5a6411e0fec82c8a"
+            ]
+        ]
+    },
+    {
+        "id": "5a6411e0fec82c8a",
+        "type": "Show image",
+        "z": "035eb477e67a07d2",
+        "url": "http://172.30.36.139:1880/static/images/countdown_go.png",
+        "x": 3270,
+        "y": 220,
+        "wires": [
+            [
+                "4164e3482f2bc0a5"
+            ]
+        ]
+    },
+    {
+        "id": "4164e3482f2bc0a5",
+        "type": "Show video",
+        "z": "035eb477e67a07d2",
+        "name": "Loop Row Demo",
+        "url": "http://172.30.36.139:1880/static/videos/row_demo.mp4",
+        "x": 3560,
+        "y": 220,
+        "wires": [
+            [
+                "a6200bb6299f0e5f"
+            ]
+        ]
+    },
+    {
+        "id": "a6200bb6299f0e5f",
+        "type": "Say",
+        "z": "035eb477e67a07d2",
+        "language": "English",
+        "text": "Great! Let's do 5 reps on each side. Keep your core tight and control the movement. Starting now!",
+        "isAnimated": true,
+        "x": 2490,
+        "y": 280,
+        "wires": [
+            [
+                "7fe59e01d6b58c55",
+                "1256a7109bd73471"
+            ]
+        ]
+    },
+    {
+        "id": "7fe59e01d6b58c55",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Prepare Start Command",
         "func": "msg.payload = JSON.stringify({\n    command: 'start',\n    pepper_ip: 'salt.hcr-lab',\n    exercise: 'row'\n});\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 2680,
-        "y": 220,
-        "wires": [["fitbot_start_pose_viewer_row"]]
+        "x": 2690,
+        "y": 300,
+        "wires": [
+            [
+                "903111d0479a356e"
+            ]
+        ]
     },
     {
-        "id": "fitbot_start_pose_viewer_row",
+        "id": "903111d0479a356e",
         "type": "mqtt out",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Start Pose Viewer",
         "topic": "fitbot/pose_viewer/command",
         "qos": "0",
@@ -988,37 +1070,31 @@
         "correl": "",
         "expiry": "",
         "broker": "mqtt_broker",
-        "x": 2920,
-        "y": 220,
+        "x": 2990,
+        "y": 300,
         "wires": []
     },
     {
-        "id": "fitbot_reset_row_count",
+        "id": "1256a7109bd73471",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Reset Row Count",
         "func": "flow.set('row_reps', 0);\nflow.set('last_rep', 0);\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 2680,
-        "y": 280,
+        "x": 2650,
+        "y": 360,
         "wires": [
             []
         ]
     },
-
-
-
-
     {
-        "id": "fitbot_row_complete",
+        "id": "7cfe9efcd7d6b8ce",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Row Complete",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Awesome work! You completed 5 rows! Your back muscles will thank you. Remember to do the other side too!",
         "isAnimated": true,
@@ -1026,33 +1102,34 @@
         "y": 360,
         "wires": [
             [
-                "fitbot_session_summary",
-                "fitbot_nod",
-                "fitbot_row_status_stop",
-                "fitbot_stop_pose_msg_row"
+                "b2d1d3696efc7dec",
+                "901cf2838c8a0b48",
+                "1c1d1d2ed8babdd3",
+                "8d55fe64987d1cbe"
             ]
         ]
     },
     {
-        "id": "fitbot_stop_pose_msg_row",
+        "id": "08aa87178cf0f0c6",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Prepare Stop Command",
         "func": "msg.payload = JSON.stringify({command: 'stop'});\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
         "x": 3360,
         "y": 500,
-        "wires": [["fitbot_stop_pose_viewer_row"]]
+        "wires": [
+            []
+        ]
     },
     {
-        "id": "fitbot_stop_pose_viewer_row",
+        "id": "9048ba91850d8b0f",
         "type": "mqtt out",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Stop Pose Viewer",
         "topic": "fitbot/pose_viewer/command",
         "qos": "0",
@@ -1068,10 +1145,9 @@
         "wires": []
     },
     {
-        "id": "fitbot_nod",
+        "id": "901cf2838c8a0b48",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Happy Animation",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Emotions/Positive/Happy_4",
         "x": 3360,
         "y": 420,
@@ -1080,13 +1156,12 @@
         ]
     },
     {
-        "id": "fitbot_row_status_stop",
+        "id": "1c1d1d2ed8babdd3",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Publish Row Stop Status",
         "func": "msg.payload = JSON.stringify({\n    status: 'stopped',\n    exercise: 'row'\n});\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -1095,15 +1170,14 @@
         "y": 460,
         "wires": [
             [
-                "fitbot_mqtt_status"
+                "e767e92d7e5ae749"
             ]
         ]
     },
     {
-        "id": "fitbot_session_summary",
+        "id": "b2d1d3696efc7dec",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Session Summary",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Great session today! Would you like to do another exercise, or are we done for today? Say more to continue or done to finish.",
         "isAnimated": true,
@@ -1111,15 +1185,14 @@
         "y": 160,
         "wires": [
             [
-                "fitbot_continue_check"
+                "0286d9ae461ac130"
             ]
         ]
     },
     {
-        "id": "fitbot_continue_check",
+        "id": "0286d9ae461ac130",
         "type": "Wait for keyword",
-        "z": "fitbot_tab",
-        "name": "Continue or Done",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "threshold": "0.35",
         "keywords": [
@@ -1132,31 +1205,42 @@
         "detectionFailedInquires": [
             "Say more to continue or done to finish."
         ],
-        "timeout": "30",
-        "outputs": 2,
+        "timeout": "0",
+        "outputs": 5,
         "x": 3620,
         "y": 160,
         "wires": [
             [
-                "fitbot_reset_continue"
+                "63aa891419c2f99e"
             ],
             [
-                "fitbot_goodbye"
+                "63aa891419c2f99e"
+            ],
+            [
+                "ec235db81f22054e"
+            ],
+            [
+                "ec235db81f22054e"
+            ],
+            [
+                "ec235db81f22054e"
             ]
         ],
         "outputLabels": [
+            "More",
             "Continue",
-            "Done"
+            "Done",
+            "Finished",
+            "Stop"
         ]
     },
     {
-        "id": "fitbot_reset_continue",
+        "id": "63aa891419c2f99e",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Reset for Next",
         "func": "flow.set('squat_reps', 0);\nflow.set('row_reps', 0);\nflow.set('last_rep', 0);\nreturn msg;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -1165,15 +1249,14 @@
         "y": 100,
         "wires": [
             [
-                "fitbot_ask_goal"
+                "a25e7e1e1cfab186"
             ]
         ]
     },
     {
-        "id": "fitbot_goodbye",
+        "id": "ec235db81f22054e",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Goodbye",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Great workout today! Remember to stay hydrated and get some rest. See you next time! Keep up the good work!",
         "isAnimated": true,
@@ -1181,77 +1264,77 @@
         "y": 220,
         "wires": [
             [
-                "fitbot_bye_wave",
-                "fitbot_clear_tablet",
-                "fitbot_send_stop"
+                "f8d56b24e6efeda0",
+                "9804eab25004db30",
+                "3baa4aaa2f0ebb2f"
             ]
         ]
     },
     {
-        "id": "fitbot_send_stop",
+        "id": "3baa4aaa2f0ebb2f",
         "type": "function",
-        "z": "fitbot_tab",
-        "name": "Prepare Stop Command",
-        "func": "msg.payload = JSON.stringify({\n    action: 'stop'\n});\nreturn msg;",
-        "outputs": 1,
-        "timeout": "",
+        "z": "035eb477e67a07d2",
+        "name": "Prepare Session Shutdown",
+        "func": "var msg_action = { payload: JSON.stringify({ action: 'stop' }) };\nvar msg_viewer = { payload: JSON.stringify({ command: 'stop' }) };\n\nreturn [msg_action, msg_viewer];",
+        "outputs": 2,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 4100,
+        "x": 4120,
         "y": 280,
         "wires": [
             [
-                "fitbot_mqtt_command_stop"
+                "c05c1d7702cfc9c2"
+            ],
+            [
+                "964a2a3d77f0d3a2"
             ]
         ]
     },
     {
-        "id": "fitbot_mqtt_command_stop",
+        "id": "d32f76193712c7a7",
         "type": "mqtt out",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Stop Pose Estimation",
         "topic": "fitbot/command",
         "qos": "1",
         "retain": "false",
         "broker": "mqtt_broker",
-        "x": 4340,
-        "y": 280,
+        "x": 4360,
+        "y": 240,
         "wires": []
     },
     {
-        "id": "fitbot_mqtt_status",
+        "id": "e767e92d7e5ae749",
         "type": "mqtt out",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Send Exercise Status",
         "topic": "fitbot/exercise_status",
         "qos": "1",
         "retain": "false",
         "broker": "mqtt_broker",
-        "x": 1690,
+        "x": 1780,
         "y": 320,
         "wires": []
     },
     {
-        "id": "fitbot_bye_wave",
+        "id": "f8d56b24e6efeda0",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Wave Goodbye",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/Hey_3",
         "x": 4080,
         "y": 160,
         "wires": [
             [
-                "fitbot_stop"
+                "21fdd85da7f4dcda"
             ]
         ]
     },
     {
-        "id": "fitbot_clear_tablet",
+        "id": "9804eab25004db30",
         "type": "Clear tablet",
-        "z": "fitbot_tab",
-        "name": "Clear Tablet",
+        "z": "035eb477e67a07d2",
         "x": 4080,
         "y": 220,
         "wires": [
@@ -1259,18 +1342,17 @@
         ]
     },
     {
-        "id": "fitbot_stop",
+        "id": "21fdd85da7f4dcda",
         "type": "Stop",
-        "z": "fitbot_tab",
-        "name": "End Session",
+        "z": "035eb477e67a07d2",
         "x": 4280,
         "y": 160,
         "wires": []
     },
     {
-        "id": "fitbot_mqtt_rep_in",
+        "id": "8cf6b3456e7a8ac2",
         "type": "mqtt in",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Receive Rep Count",
         "topic": "fitbot/rep_count",
         "qos": "1",
@@ -1284,18 +1366,17 @@
         "y": 480,
         "wires": [
             [
-                "fitbot_process_mqtt_rep"
+                "debe626b0f79adcb"
             ]
         ]
     },
     {
-        "id": "fitbot_process_mqtt_rep",
+        "id": "debe626b0f79adcb",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Update Rep Count from Camera",
         "func": "// Process rep count from pose estimation via MQTT\nvar data = msg.payload;\n\nif (data && data.rep_count !== undefined) {\n    var exercise = data.exercise || flow.get('current_exercise');\n    var repCount = data.rep_count;\n    var lastRep = flow.get('last_rep') || 0;\n    var targetReps = 5;\n    \n    // Update the appropriate exercise counter\n    if (exercise === 'squat') {\n        flow.set('squat_reps', repCount);\n    } else if (exercise === 'row') {\n        flow.set('row_reps', repCount);\n    }\n    \n    // Check if this is a new rep to announce\n    if (repCount > lastRep) {\n        flow.set('last_rep', repCount);\n        \n        var feedbacks = {\n            'squat': [\n                \"One! Good start!\",\n                \"Two! Keep it up!\",\n                \"Three! Great depth!\",\n                \"Four! One more!\",\n                \"Five! Excellent work!\"\n            ],\n            'row': [\n                \"One! Nice pull!\",\n                \"Two! Keep it controlled!\",\n                \"Three! Good squeeze!\",\n                \"Four! One more!\",\n                \"Five! Perfect!\"\n            ]\n        };\n        \n        if (feedbacks[exercise] && repCount <= 5) {\n            msg.payload = feedbacks[exercise][repCount - 1];\n            msg.exercise = exercise;\n            msg.repCount = repCount;\n            msg.isComplete = (repCount >= targetReps);\n            node.status({fill:'green', shape:'dot', text: exercise + ': ' + repCount + ' reps'});\n            \n            // Output 1: announce rep, Output 2: trigger completion if done\n            if (msg.isComplete) {\n                return [msg, msg];\n            }\n            return [msg, null];\n        }\n    }\n    \n    node.status({fill:'green', shape:'dot', text: exercise + ': ' + repCount + ' reps'});\n}\n\nreturn [null, null];",
         "outputs": 2,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -1304,10 +1385,10 @@
         "y": 480,
         "wires": [
             [
-                "fitbot_announce_camera_rep"
+                "893a3e27a9afeb3f"
             ],
             [
-                "fitbot_route_completion"
+                "dacf6f1780e94a67"
             ]
         ],
         "outputLabels": [
@@ -1316,10 +1397,9 @@
         ]
     },
     {
-        "id": "fitbot_announce_camera_rep",
+        "id": "893a3e27a9afeb3f",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Announce Camera Rep",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "",
         "isAnimated": false,
@@ -1330,13 +1410,12 @@
         ]
     },
     {
-        "id": "fitbot_route_completion",
+        "id": "dacf6f1780e94a67",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Route to Exercise Completion",
         "func": "var exercise = msg.exercise;\n\nif (msg.isComplete) {\n    if (exercise === 'squat') {\n        return [msg, null];\n    } else if (exercise === 'row') {\n        return [null, msg];\n    }\n}\n\nreturn [null, null];",
         "outputs": 2,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -1345,10 +1424,10 @@
         "y": 520,
         "wires": [
             [
-                "fitbot_squat_complete"
+                "ee601af5311ff2bd"
             ],
             [
-                "fitbot_row_complete"
+                "7cfe9efcd7d6b8ce"
             ]
         ],
         "outputLabels": [
@@ -1357,9 +1436,9 @@
         ]
     },
     {
-        "id": "fitbot_mqtt_feedback_in",
+        "id": "5fea9f4b5ce611ee",
         "type": "mqtt in",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Receive Form Feedback",
         "topic": "fitbot/form_feedback",
         "qos": "1",
@@ -1373,18 +1452,17 @@
         "y": 560,
         "wires": [
             [
-                "fitbot_process_feedback"
+                "47ed131222aa953d"
             ]
         ]
     },
     {
-        "id": "fitbot_process_feedback",
+        "id": "47ed131222aa953d",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Process Form Feedback",
         "func": "// Process form feedback from pose estimation\nvar data = msg.payload;\n\nif (data && data.feedback && data.feedback.length > 0) {\n    // Rate limit - only give feedback every 5 seconds\n    var lastFeedback = flow.get('last_feedback_time') || 0;\n    var now = Date.now();\n    \n    if (now - lastFeedback > 5000) {\n        flow.set('last_feedback_time', now);\n        \n        // Get the first feedback item\n        var feedback = data.feedback[0];\n        \n        // Filter out positive feedback, only say corrections\n        if (!feedback.includes('Good') && !feedback.includes('Great') && !feedback.includes('Perfect')) {\n            msg.payload = feedback;\n            return msg;\n        }\n    }\n}\n\nreturn null;",
         "outputs": 1,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -1393,15 +1471,14 @@
         "y": 560,
         "wires": [
             [
-                "fitbot_say_feedback"
+                "e95be1dcd20f26d8"
             ]
         ]
     },
     {
-        "id": "fitbot_say_feedback",
+        "id": "e95be1dcd20f26d8",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say Form Feedback",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "",
         "isAnimated": false,
@@ -1412,9 +1489,9 @@
         ]
     },
     {
-        "id": "fitbot_mqtt_correction_in",
+        "id": "3039a6d1746ebe94",
         "type": "mqtt in",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Receive Form Correction",
         "topic": "fitbot/form_correction",
         "qos": "1",
@@ -1428,18 +1505,17 @@
         "y": 640,
         "wires": [
             [
-                "fitbot_route_correction"
+                "d1d3483308945082"
             ]
         ]
     },
     {
-        "id": "fitbot_route_correction",
+        "id": "d1d3483308945082",
         "type": "function",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Route Correction Type",
         "func": "// Route correction to appropriate demonstration\nvar data = msg.payload;\n\nif (data && data.correction) {\n    var correction = data.correction;\n    var exercise = data.exercise;\n    \n    node.status({fill:'yellow', shape:'ring', text: correction});\n    \n    // Route based on correction type\n    switch(correction) {\n        case 'knee_alignment':\n            return [msg, null, null, null, null];\n        case 'squat_depth':\n            return [null, msg, null, null, null];\n        case 'back_posture':\n            return [null, null, msg, null, null];\n        case 'elbow_position':\n            return [null, null, null, msg, null];\n        case 'back_flatness':\n            return [null, null, null, null, msg];\n        default:\n            return null;\n    }\n}\n\nreturn null;",
         "outputs": 5,
-        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -1448,27 +1524,26 @@
         "y": 640,
         "wires": [
             [
-                "fitbot_demo_knee"
+                "9c66588a852b12b0"
             ],
             [
-                "fitbot_demo_depth"
+                "0a8695b0758269c6"
             ],
             [
-                "fitbot_demo_back_posture"
+                "8bd199d94c46b144"
             ],
             [
-                "fitbot_demo_elbow"
+                "737e05208429d348"
             ],
             [
-                "fitbot_demo_back_flat"
+                "f59805f4bf67859f"
             ]
         ]
     },
     {
-        "id": "fitbot_demo_knee",
+        "id": "9c66588a852b12b0",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say Knee Correction",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Let me show you proper knee alignment",
         "isAnimated": false,
@@ -1476,15 +1551,14 @@
         "y": 620,
         "wires": [
             [
-                "fitbot_anim_knee"
+                "bb2751405da639b8"
             ]
         ]
     },
     {
-        "id": "fitbot_anim_knee",
+        "id": "bb2751405da639b8",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Demo Knee Alignment",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/You_1",
         "x": 930,
         "y": 620,
@@ -1493,10 +1567,9 @@
         ]
     },
     {
-        "id": "fitbot_demo_depth",
+        "id": "0a8695b0758269c6",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say Depth Correction",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Try to squat deeper, like this",
         "isAnimated": false,
@@ -1504,15 +1577,14 @@
         "y": 660,
         "wires": [
             [
-                "fitbot_anim_depth"
+                "2c4eb5f05c8e23db"
             ]
         ]
     },
     {
-        "id": "fitbot_anim_depth",
+        "id": "2c4eb5f05c8e23db",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Demo Squat Depth",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/Thinking_1",
         "x": 920,
         "y": 660,
@@ -1521,10 +1593,9 @@
         ]
     },
     {
-        "id": "fitbot_demo_back_posture",
+        "id": "8bd199d94c46b144",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say Back Posture",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Keep your chest up and back straight",
         "isAnimated": false,
@@ -1532,15 +1603,14 @@
         "y": 700,
         "wires": [
             [
-                "fitbot_anim_back_posture"
+                "cb4397e633c8f827"
             ]
         ]
     },
     {
-        "id": "fitbot_anim_back_posture",
+        "id": "cb4397e633c8f827",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Demo Back Posture",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/Yes_1",
         "x": 920,
         "y": 700,
@@ -1549,10 +1619,9 @@
         ]
     },
     {
-        "id": "fitbot_demo_elbow",
+        "id": "737e05208429d348",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say Elbow Correction",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Keep your elbow close to your body",
         "isAnimated": false,
@@ -1560,15 +1629,14 @@
         "y": 740,
         "wires": [
             [
-                "fitbot_anim_elbow"
+                "a9787635c398d2b1"
             ]
         ]
     },
     {
-        "id": "fitbot_anim_elbow",
+        "id": "a9787635c398d2b1",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Demo Elbow Position",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/Explain_1",
         "x": 930,
         "y": 740,
@@ -1577,10 +1645,9 @@
         ]
     },
     {
-        "id": "fitbot_demo_back_flat",
+        "id": "f59805f4bf67859f",
         "type": "Say",
-        "z": "fitbot_tab",
-        "name": "Say Back Flat",
+        "z": "035eb477e67a07d2",
         "language": "English",
         "text": "Keep your back flat and parallel to the ground",
         "isAnimated": false,
@@ -1588,15 +1655,14 @@
         "y": 780,
         "wires": [
             [
-                "fitbot_anim_back_flat"
+                "87a4ebca2bbe2995"
             ]
         ]
     },
     {
-        "id": "fitbot_anim_back_flat",
+        "id": "87a4ebca2bbe2995",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Demo Back Flatness",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/Explain_2",
         "x": 920,
         "y": 780,
@@ -1605,9 +1671,9 @@
         ]
     },
     {
-        "id": "fitbot_comment",
+        "id": "b7ac1917a67d926d",
         "type": "comment",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "FITBOT - Unified Flow Instructions",
         "info": "## FITBOT - Fitness Instructor Robot\n\n### How to use:\n1. Click Deploy to load the flow\n2. Click the Start node to begin the session\n3. Pepper will greet you and ask which exercise\n4. Say 'squats' or 'rows'\n5. Follow the coaching instructions\n6. Run pose_estimation.py on your computer for camera tracking\n\n### With Camera Tracking:\n1. Start Docker containers:\n   cd node-red-standalone\n   docker compose -f docker-compose_pepper.yml up -d\n\n2. Run pose estimation:\n   cd fitbot\n   source .venv/bin/activate\n   python pose_estimation.py --exercise squat\n\n3. The camera will detect reps and send to Node-RED via MQTT\n\n### Without Camera (Demo Mode):\n- Set use_camera to false in Initialize Session node\n- Flow will auto-count reps every 3 seconds\n\n### MQTT Topics:\n- fitbot/rep_count - Rep count from pose estimation\n- fitbot/form_feedback - Form correction feedback\n- fitbot/form_correction - Form correction type triggers\n- fitbot/command - Commands to pose estimation",
         "x": 190,
@@ -1615,51 +1681,141 @@
         "wires": []
     },
     {
-        "id": "fitbot_squat_show_card",
+        "id": "f8c24a2d6ca5b881",
         "type": "Show video",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Show Squat Guide",
         "url": "http://172.30.36.139:1880/static/videos/squat_demo.mp4",
-        "x": 1950,
-        "y": 140,
+        "x": 1800,
+        "y": 120,
         "wires": [
             []
         ]
     },
     {
-        "id": "fitbot_squat_point_tablet",
+        "id": "665eed44efb1b5c3",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Point to Tablet (Squat)",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/ShowTablet_1",
-        "x": 1950,
-        "y": 200,
+        "x": 1760,
+        "y": 20,
         "wires": [
             []
         ]
     },
     {
-        "id": "fitbot_row_show_card",
+        "id": "6cfab24f6839f61b",
         "type": "Show video",
-        "z": "fitbot_tab",
+        "z": "035eb477e67a07d2",
         "name": "Show Row Guide",
         "url": "http://172.30.36.139:1880/static/videos/row_demo.mp4",
-        "x": 1950,
-        "y": 340,
+        "x": 1720,
+        "y": 220,
         "wires": [
             []
         ]
     },
     {
-        "id": "fitbot_row_point_tablet",
+        "id": "f5e88af3d71af23a",
         "type": "Animation",
-        "z": "fitbot_tab",
-        "name": "Point to Tablet (Row)",
+        "z": "035eb477e67a07d2",
         "animation": "animations/Stand/Gestures/ShowTablet_1",
         "x": 1950,
         "y": 400,
         "wires": [
             []
         ]
+    },
+    {
+        "id": "3df513677787f059",
+        "type": "Say",
+        "z": "035eb477e67a07d2",
+        "language": "English",
+        "text": "Emergency stop received. Halting the exercise now. You can say 'more' to pick a new exercise or 'done' to finish the session.",
+        "isAnimated": true,
+        "x": 2200,
+        "y": 140,
+        "wires": [
+            [
+                "8d55fe64987d1cbe",
+                "9804eab25004db30",
+                "0286d9ae461ac130"
+            ]
+        ]
+    },
+    {
+        "id": "8d55fe64987d1cbe",
+        "type": "function",
+        "z": "035eb477e67a07d2",
+        "name": "Stop All Tracking",
+        "func": "var msg_command = { payload: JSON.stringify({ action: 'stop' }) };\nvar msg_viewer = { payload: JSON.stringify({ command: 'stop' }) };\n\n// Output 1: Pose Estimation (action: 'stop'), Output 2: Pose Viewer (command: 'stop')\nreturn [ msg_command, msg_viewer ];",
+        "outputs": 2,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3350,
+        "y": 340,
+        "wires": [
+            [
+                "c05c1d7702cfc9c2"
+            ],
+            [
+                "964a2a3d77f0d3a2"
+            ]
+        ],
+        "outputLabels": [
+            "Pose Estimation Stop",
+            "Pose Viewer Stop"
+        ]
+    },
+    {
+        "id": "c05c1d7702cfc9c2",
+        "type": "mqtt out",
+        "z": "035eb477e67a07d2",
+        "name": "Stop Pose Estimation",
+        "topic": "fitbot/command",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker",
+        "x": 4360,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "964a2a3d77f0d3a2",
+        "type": "mqtt out",
+        "z": "035eb477e67a07d2",
+        "name": "Stop Pose Viewer",
+        "topic": "fitbot/pose_viewer/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker",
+        "x": 4360,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "mqtt_broker",
+        "type": "mqtt-broker",
+        "name": "FITBOT MQTT",
+        "broker": "172.30.36.139",
+        "port": "1884",
+        "clientid": "nodered-fitbot",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
     }
 ]

@@ -24,7 +24,6 @@ MQTT_TOPIC = "fitbot/pose_viewer/command"
 
 # Paths
 SCRIPT_DIR = Path(__file__).parent
-PYTHON_VENV = Path("/home/darshan/Desktop/hmi-lab-scenario/node-red-standalone/.venv/bin/python")
 POSE_SCRIPT = SCRIPT_DIR / "pose_estimation_pepper.py"
 
 # Global process handle
@@ -41,11 +40,12 @@ def start_viewer(pepper_ip="salt.hcr-lab", exercise="squat"):
     
     # Start the viewer process
     env = os.environ.copy()
-    env["DISPLAY"] = ":0"
+    env["DISPLAY"] = os.environ.get("DISPLAY", ":0")
     
     try:
+        # Run the pose viewer directly on host
         viewer_process = subprocess.Popen(
-            [str(PYTHON_VENV), str(POSE_SCRIPT), "--pepper-ip", pepper_ip, "--exercise", exercise],
+            [sys.executable, str(POSE_SCRIPT), "--pepper-ip", pepper_ip, "--exercise", exercise],
             env=env,
             cwd=str(SCRIPT_DIR)
         )
@@ -136,7 +136,7 @@ def main():
     print("=" * 60)
     print(f"MQTT Broker: {MQTT_BROKER}:{MQTT_PORT}")
     print(f"Command Topic: {MQTT_TOPIC}")
-    print(f"Python: {PYTHON_VENV}")
+    print(f"Container: pepper-rest-server")
     print(f"Script: {POSE_SCRIPT}")
     print("=" * 60)
     
