@@ -402,6 +402,18 @@ dist
 **/node-red/group1
 **/node-red/group2
 
+# Keep Node-RED data ignored, but allow the static folder to be tracked
+!node-red/data/static/
+!node-red/data/static/**
+!node-red-standalone/node-red/data/static/
+!node-red-standalone/node-red/data/static/**
+
+# Unignore the data directory and re-ignore its children while allowing static
+!node-red/data/
+node-red/data/*
+!node-red/data/static/
+!node-red/data/static/**
+
 # Docker
 **/core
 
