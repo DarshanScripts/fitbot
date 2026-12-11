@@ -1,4 +1,4 @@
-# HMI Lab Scenario - FITBOT
+# Fitbot
 
 A social, vision-enabled coaching robot that provides real-time, individualized guidance to help people exercise safely and effectively, built on Node-(RED)² robotics framework with Pepper robot platform.
 
@@ -131,9 +131,9 @@ This project uses the official [Python bindings](https://github.com/aldebaran/li
 ### 1. Clone and Setup
 
 ```bash
-cd /home/darshan/Desktop
-git clone <repository-url> hmi-lab-scenario
-cd hmi-lab-scenario
+cd ~/Desktop
+git clone https://github.com/DarshanScripts/fitbot.git
+cd fitbot
 ```
 
 ### 2. Initialize Middleware
@@ -254,7 +254,7 @@ python pose_estimation.py --exercise squat
 
 **Quick Start Script:**
 ```bash
-cd /home/darshan/Desktop/hmi-lab-scenario/fitbot && python mqtt_pose_controller.py
+cd ~/Desktop/fitbot/fitbot && python mqtt_pose_controller.py
 ```
 
 ### Pose Estimation Scripts
@@ -359,7 +359,7 @@ Adjust these in the scripts to adapt sensitivity to your environment.
 ## Project Structure
 
 ```
-hmi-lab-scenario/
+fitbot/
 ├── README.md                          # This file
 ├── resources/
 │   ├── README.md                      # Resources documentation
