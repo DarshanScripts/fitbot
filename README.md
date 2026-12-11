@@ -2,6 +2,8 @@
 
 A social, vision-enabled coaching robot that provides real-time, individualized guidance to help people exercise safely and effectively, built on Node-(RED)² robotics framework with Pepper robot platform.
 
+[Watch the Fitbot demo](resources/Demo.mp4) · [System architecture](#architecture) · [Installation](#installation)
+
 ## Table of Contents
 
 - [Overview](#overview)
@@ -480,7 +482,6 @@ Detailed documentation for each node is available in Node-RED by:
 ### Key Resources
 
 - **Project Proposal PDF:** [FITBOT - Lab Scenario Group Proposal.pdf](./resources/FITBOT%20-%20Lab%20Scenario%20Group%20Proposal.pdf)
-- **Live Demo Video:** [Watch on YouTube](https://youtu.be/YOUR_VIDEO_ID)
 
 ## Research Study Design
 
